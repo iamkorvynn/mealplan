@@ -8,8 +8,8 @@ class DatabaseHelper {
   DatabaseHelper({
     DatabaseFactory? factory,
     String? databasePath,
-  })  : _factory = factory,
-        _databasePath = databasePath;
+  }) : _factory = factory,
+       _databasePath = databasePath;
 
   final DatabaseFactory? _factory;
   final String? _databasePath;
