@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
 import '../utils/date_utils.dart';
 import '../utils/validators.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/day_meal_slot_tile.dart';
 import '../widgets/week_header_bar.dart';
 import 'move_meal_sheet.dart';
@@ -116,6 +117,43 @@ class WeekPlannerScreen extends StatelessWidget {
     servingsCtrl.dispose();
   }
 
+  Future<void> _copyPreviousWeek(BuildContext context) async {
+    final DateTime prevWeek = AppDateUtils.previousWeek(
+      controller.selectedWeekStart,
+    );
+    final int copied = await controller.copyWeekPlan(
+      sourceWeekStart: prevWeek,
+      targetWeekStart: controller.selectedWeekStart,
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              copied == 0
+                  ? 'No new meals to copy from previous week'
+                  : 'Copied $copied meal${copied == 1 ? '' : 's'} from previous week',
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _clearThisWeek(BuildContext context) async {
+    if (controller.selectedWeekMeals.isEmpty) return;
+    final bool confirmed = await showConfirmDialog(
+      context,
+      title: 'Clear Week Plan',
+      message: 'Remove all planned meals for this week?',
+      confirmLabel: 'Clear Week',
+      isDestructive: true,
+    );
+    if (confirmed) {
+      await controller.clearWeekPlan(controller.selectedWeekStart);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -131,6 +169,25 @@ class WeekPlannerScreen extends StatelessWidget {
           onPreviousWeek: controller.goToPreviousWeek,
           onNextWeek: controller.goToNextWeek,
           onJumpToThisWeek: controller.goToThisWeek,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Row(
+            children: <Widget>[
+              OutlinedButton.icon(
+                onPressed: () => _copyPreviousWeek(context),
+                icon: const Icon(Icons.copy_all_outlined, size: 17),
+                label: const Text('Copy Last Week'),
+              ),
+              const Spacer(),
+              if (controller.selectedWeekMeals.isNotEmpty)
+                TextButton.icon(
+                  onPressed: () => _clearThisWeek(context),
+                  icon: const Icon(Icons.delete_sweep_outlined, size: 17),
+                  label: const Text('Clear Week'),
+                ),
+            ],
+          ),
         ),
         Expanded(
           child: GestureDetector(
@@ -223,6 +280,23 @@ class WeekPlannerScreen extends StatelessWidget {
                                   );
                                 }
                               },
+                              onSaveAsRecipe: meal != null && meal.isCustom
+                                  ? () async {
+                                      final Recipe? created = await controller
+                                          .saveCustomMealAsRecipe(meal);
+                                      if (created != null && context.mounted) {
+                                        ScaffoldMessenger.of(context)
+                                          ..hideCurrentSnackBar()
+                                          ..showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Saved "${created.name}" to Recipes',
+                                              ),
+                                            ),
+                                          );
+                                      }
+                                    }
+                                  : null,
                               onDelete: () {
                                 if (meal != null) {
                                   controller.deletePlannedMeal(meal);
