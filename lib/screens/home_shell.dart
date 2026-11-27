@@ -63,6 +63,10 @@ class _HomeShellState extends State<HomeShell> {
             ),
         };
 
+        final int remainingGrocery =
+            widget.controller.totalGroceryCount -
+            widget.controller.checkedGroceryCount;
+
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -89,28 +93,36 @@ class _HomeShellState extends State<HomeShell> {
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selectedIndex,
             onDestinationSelected: _setTab,
-            destinations: const <NavigationDestination>[
-              NavigationDestination(
+            destinations: <NavigationDestination>[
+              const NavigationDestination(
                 icon: Icon(Icons.dashboard_outlined),
                 selectedIcon: Icon(Icons.dashboard),
                 label: 'Dashboard',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.calendar_view_week_outlined),
                 selectedIcon: Icon(Icons.calendar_view_week),
                 label: 'Planner',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),
                 selectedIcon: Icon(Icons.menu_book),
                 label: 'Recipes',
               ),
               NavigationDestination(
-                icon: Icon(Icons.shopping_cart_outlined),
-                selectedIcon: Icon(Icons.shopping_cart),
+                icon: Badge.count(
+                  count: remainingGrocery,
+                  isLabelVisible: remainingGrocery > 0,
+                  child: const Icon(Icons.shopping_cart_outlined),
+                ),
+                selectedIcon: Badge.count(
+                  count: remainingGrocery,
+                  isLabelVisible: remainingGrocery > 0,
+                  child: const Icon(Icons.shopping_cart),
+                ),
                 label: 'Grocery',
               ),
-              NavigationDestination(
+              const NavigationDestination(
                 icon: Icon(Icons.bar_chart_outlined),
                 selectedIcon: Icon(Icons.bar_chart),
                 label: 'Stats',
