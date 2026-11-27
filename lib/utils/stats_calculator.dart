@@ -1,5 +1,6 @@
 import '../core/constants.dart';
 import '../models/ingredient.dart';
+import '../models/meal_type.dart';
 import '../models/plan_stats.dart';
 import '../models/planned_meal.dart';
 import '../models/recipe.dart';
@@ -106,5 +107,37 @@ class StatsCalculator {
       mostCookedRecipes: mostCooked,
       weeklyTrend: trend,
     );
+  }
+
+  /// Counts how many meals in [meals] belong to each [MealType].
+  static Map<MealType, int> mealTypeBreakdown(List<PlannedMeal> meals) {
+    final Map<MealType, int> counts = <MealType, int>{
+      for (final MealType t in MealType.values) t: 0,
+    };
+    for (final PlannedMeal meal in meals) {
+      counts[meal.mealType] = (counts[meal.mealType] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  /// Returns the `dateKey` with the most planned meals, or `null` when empty.
+  static String? busiestDateKey(List<PlannedMeal> meals) {
+    if (meals.isEmpty) return null;
+    final Map<String, int> counts = <String, int>{};
+    for (final PlannedMeal meal in meals) {
+      counts[meal.dateKey] = (counts[meal.dateKey] ?? 0) + 1;
+    }
+    String? bestKey;
+    int bestCount = -1;
+    for (final MapEntry<String, int> entry in counts.entries) {
+      if (entry.value > bestCount ||
+          (entry.value == bestCount &&
+              bestKey != null &&
+              entry.key.compareTo(bestKey) < 0)) {
+        bestCount = entry.value;
+        bestKey = entry.key;
+      }
+    }
+    return bestKey;
   }
 }
