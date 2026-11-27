@@ -13,24 +13,18 @@ class _IngredientDraft {
     String name = '',
     String quantity = '1',
     String unit = 'pcs',
-    GroceryCategory category = GroceryCategory.other,
+    this.category = GroceryCategory.other,
     this.categoryManuallyPicked = false,
   })  : nameCtrl = TextEditingController(text: name),
         qtyCtrl = TextEditingController(text: quantity),
-        unitCtrl = TextEditingController(text: unit),
-        _category = category;
+        unitCtrl = TextEditingController(text: unit);
 
   final String? id;
   final TextEditingController nameCtrl;
   final TextEditingController qtyCtrl;
   final TextEditingController unitCtrl;
-  GroceryCategory _category;
+  GroceryCategory category;
   bool categoryManuallyPicked;
-
-  GroceryCategory get category => _category;
-  set category(GroceryCategory value) {
-    _category = value;
-  }
 
   void dispose() {
     nameCtrl.dispose();
