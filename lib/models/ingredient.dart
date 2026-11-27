@@ -41,13 +41,13 @@ class Ingredient {
   /// Serializes this ingredient into a database/JSON map.
   Map<String, Object?> toMap({String? recipeId, int? sortOrder}) {
     return <String, Object?>{
-      if (id != null) 'id': id,
-      if (recipeId != null) 'recipe_id': recipeId,
+      'id': ?id,
+      'recipe_id': ?recipeId,
       'name': name,
       'quantity': quantity,
       'unit': unit,
       'category': category.key,
-      if (sortOrder != null) 'sort_order': sortOrder,
+      'sort_order': ?sortOrder,
     };
   }
 
