@@ -26,6 +26,12 @@ class PlannedMeal {
   /// Whether this planned meal is a quick custom entry rather than a saved recipe.
   bool get isCustom => recipeId == null;
 
+  /// Canonical `dateKey::mealType` identifier for slot occupancy checks.
+  String get slotKey => '$dateKey::${mealType.key}';
+
+  /// Whether this planned meal is scheduled for [targetDateKey].
+  bool isForDate(String targetDateKey) => dateKey == targetDateKey;
+
   /// Resolves the title using [recipesById] or falls back to [customTitle].
   String displayTitle(Map<String, Recipe> recipesById) {
     if (recipeId != null) {
