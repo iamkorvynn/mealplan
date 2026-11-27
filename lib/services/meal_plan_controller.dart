@@ -228,6 +228,94 @@ class MealPlanController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Copies planned meals from [sourceWeekStart] into [targetWeekStart].
+  ///
+  /// Skips slots in [targetWeekStart] that already contain a meal unless
+  /// [overwrite] is `true`. Returns the number of meals copied.
+  Future<int> copyWeekPlan({
+    required DateTime sourceWeekStart,
+    required DateTime targetWeekStart,
+    bool overwrite = false,
+  }) async {
+    final List<String> sourceKeys = AppDateUtils.weekDateKeys(sourceWeekStart);
+    final List<String> targetKeys = AppDateUtils.weekDateKeys(targetWeekStart);
+    final List<PlannedMeal> sourceMeals = mealsForWeek(sourceWeekStart);
+    if (sourceMeals.isEmpty) return 0;
+
+    final List<PlannedMeal> toSave = <PlannedMeal>[];
+    for (final PlannedMeal src in sourceMeals) {
+      final int dayIdx = sourceKeys.indexOf(src.dateKey);
+      if (dayIdx < 0 || dayIdx >= targetKeys.length) continue;
+      final String destDateKey = targetKeys[dayIdx];
+      final PlannedMeal? existing = mealForSlot(destDateKey, src.mealType);
+      if (existing != null && !overwrite) continue;
+
+      toSave.add(
+        PlannedMeal(
+          id: existing?.id ?? IdGenerator.next('meal'),
+          dateKey: destDateKey,
+          mealType: src.mealType,
+          recipeId: src.recipeId,
+          customTitle: src.customTitle,
+          notes: src.notes,
+          servings: src.servings,
+          createdAt: _clock(),
+        ),
+      );
+    }
+
+    if (toSave.isEmpty) return 0;
+    await repository.savePlannedMeals(toSave);
+    _plannedMeals = await repository.getAllPlannedMeals();
+    final String targetWeekKey = AppDateUtils.dateKey(targetWeekStart);
+    await _syncGroceryForWeekStart(targetWeekStart, targetWeekKey);
+    if (targetWeekKey == selectedWeekStartKey) {
+      _groceryItems = await _getSortedGroceryItems(targetWeekKey);
+    }
+    notifyListeners();
+    return toSave.length;
+  }
+
+  /// Removes all planned meals in [weekStart] and updates its grocery list.
+  Future<int> clearWeekPlan(DateTime weekStart) async {
+    final List<PlannedMeal> meals = mealsForWeek(weekStart);
+    if (meals.isEmpty) return 0;
+
+    for (final PlannedMeal meal in meals) {
+      await repository.deletePlannedMeal(meal.id);
+    }
+    _plannedMeals = await repository.getAllPlannedMeals();
+    final String weekKey = AppDateUtils.dateKey(weekStart);
+    await _syncGroceryForWeekStart(weekStart, weekKey);
+    if (weekKey == selectedWeekStartKey) {
+      _groceryItems = await _getSortedGroceryItems(weekKey);
+    }
+    notifyListeners();
+    return meals.length;
+  }
+
+  /// Promotes a quick custom [meal] into a saved [Recipe] and links the slot.
+  Future<Recipe?> saveCustomMealAsRecipe(PlannedMeal meal) async {
+    if (!meal.isCustom) return recipesById[meal.recipeId];
+    final String title = (meal.customTitle ?? '').trim();
+    if (title.isEmpty) return null;
+
+    final Recipe created = await addRecipe(
+      name: title,
+      mealType: meal.mealType,
+      servings: meal.servings,
+      ingredients: const <Ingredient>[],
+      notes: meal.notes,
+    );
+    await updatePlannedMeal(
+      meal.copyWith(
+        recipeId: created.id,
+        clearCustomTitle: true,
+      ),
+    );
+    return created;
+  }
+
   // ---------------------------------------------------------------------------
   // Recipe Library
   // ---------------------------------------------------------------------------
@@ -419,6 +507,20 @@ class MealPlanController extends ChangeNotifier {
   Future<void> clearAllGroceryItems() async {
     await repository.clearGroceryItemsForWeek(selectedWeekStartKey);
     _groceryItems = <GroceryItem>[];
+    notifyListeners();
+  }
+
+  /// Sets [isChecked] on every grocery item in the selected week.
+  Future<void> setAllGroceryItemsChecked(bool checked) async {
+    if (_groceryItems.isEmpty) return;
+    final List<GroceryItem> updated = _groceryItems
+        .map((GroceryItem item) => item.copyWith(isChecked: checked))
+        .toList();
+    await repository.replaceGroceryItemsForWeek(
+      selectedWeekStartKey,
+      updated,
+    );
+    _groceryItems = await _getSortedGroceryItems(selectedWeekStartKey);
     notifyListeners();
   }
 
