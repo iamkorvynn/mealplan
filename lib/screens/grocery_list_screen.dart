@@ -38,231 +38,58 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
   }
 
   Future<void> _showAddItemDialog(BuildContext context) async {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController nameCtrl = TextEditingController();
-    final TextEditingController qtyCtrl = TextEditingController(text: '1');
-    final TextEditingController unitCtrl = TextEditingController(text: 'pcs');
-    GroceryCategory category = GroceryCategory.other;
-    bool manualCategory = false;
-
-    final bool? confirmed = await showDialog<bool>(
+    final ({
+      String name,
+      double quantity,
+      String unit,
+      GroceryCategory category,
+    })? result = await showDialog<
+        ({
+          String name,
+          double quantity,
+          String unit,
+          GroceryCategory category,
+        })>(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            return AlertDialog(
-              title: const Text('Add Grocery Item'),
-              content: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      TextFormField(
-                        controller: nameCtrl,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(labelText: 'Item name'),
-                        onChanged: (String value) {
-                          if (!manualCategory) {
-                            setDialogState(() {
-                              category = CategoryGuesser.guess(value);
-                            });
-                          }
-                        },
-                        validator: (String? v) =>
-                            Validators.requiredText(v, fieldName: 'Item name'),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: qtyCtrl,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              decoration: const InputDecoration(
-                                labelText: 'Qty',
-                              ),
-                              validator: Validators.positiveQuantity,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextFormField(
-                              controller: unitCtrl,
-                              decoration: const InputDecoration(
-                                labelText: 'Unit',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<GroceryCategory>(
-                        initialValue: category,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Category'),
-                        items: GroceryCategory.values.map((GroceryCategory c) {
-                          return DropdownMenuItem<GroceryCategory>(
-                            value: c,
-                            child: Text(c.label),
-                          );
-                        }).toList(),
-                        onChanged: (GroceryCategory? value) {
-                          if (value != null) {
-                            setDialogState(() {
-                              category = value;
-                              manualCategory = true;
-                            });
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (formKey.currentState?.validate() ?? false) {
-                      Navigator.of(dialogContext).pop(true);
-                    }
-                  },
-                  child: const Text('Add'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => const _AddGroceryItemDialog(),
     );
 
-    if (confirmed == true) {
-      final double qty = QuantityFormatter.parse(qtyCtrl.text) ?? 1.0;
+    if (result != null) {
       await widget.controller.addManualGroceryItem(
-        name: nameCtrl.text.trim(),
-        quantity: qty,
-        unit: unitCtrl.text.trim(),
-        category: category,
+        name: result.name,
+        quantity: result.quantity,
+        unit: result.unit,
+        category: result.category,
       );
     }
-
-    nameCtrl.dispose();
-    qtyCtrl.dispose();
-    unitCtrl.dispose();
   }
 
   Future<void> _showEditItemDialog(
     BuildContext context,
     GroceryItem item,
   ) async {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController qtyCtrl = TextEditingController(
-      text: QuantityFormatter.format(item.quantity),
-    );
-    final TextEditingController unitCtrl = TextEditingController(
-      text: item.unit,
-    );
-    GroceryCategory category = item.category;
-
-    final bool? confirmed = await showDialog<bool>(
+    final ({
+      double quantity,
+      String unit,
+      GroceryCategory category,
+    })? result = await showDialog<
+        ({
+          double quantity,
+          String unit,
+          GroceryCategory category,
+        })>(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            return AlertDialog(
-              title: Text('Edit ${item.name}'),
-              content: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: qtyCtrl,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              decoration: const InputDecoration(
-                                labelText: 'Quantity',
-                              ),
-                              validator: Validators.positiveQuantity,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextFormField(
-                              controller: unitCtrl,
-                              decoration: const InputDecoration(
-                                labelText: 'Unit',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<GroceryCategory>(
-                        initialValue: category,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Category'),
-                        items: GroceryCategory.values.map((GroceryCategory c) {
-                          return DropdownMenuItem<GroceryCategory>(
-                            value: c,
-                            child: Text(c.label),
-                          );
-                        }).toList(),
-                        onChanged: (GroceryCategory? value) {
-                          if (value != null) {
-                            setDialogState(() => category = value);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (formKey.currentState?.validate() ?? false) {
-                      Navigator.of(dialogContext).pop(true);
-                    }
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => _EditGroceryItemDialog(item: item),
     );
 
-    if (confirmed == true) {
-      final double qty = QuantityFormatter.parse(qtyCtrl.text) ?? item.quantity;
+    if (result != null) {
       await widget.controller.updateGroceryItemQuantity(
         item: item,
-        newQuantity: qty,
-        newUnit: unitCtrl.text.trim(),
-        newCategory: category,
+        newQuantity: result.quantity,
+        newUnit: result.unit,
+        newCategory: result.category,
       );
     }
-
-    qtyCtrl.dispose();
-    unitCtrl.dispose();
   }
 
   Future<void> _confirmClearAll(BuildContext context) async {
@@ -531,6 +358,229 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Add Item'),
       ),
+    );
+  }
+}
+
+class _AddGroceryItemDialog extends StatefulWidget {
+  const _AddGroceryItemDialog();
+
+  @override
+  State<_AddGroceryItemDialog> createState() => _AddGroceryItemDialogState();
+}
+
+class _AddGroceryItemDialogState extends State<_AddGroceryItemDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _qtyCtrl = TextEditingController(text: '1');
+  final TextEditingController _unitCtrl = TextEditingController(text: 'pcs');
+  GroceryCategory _category = GroceryCategory.other;
+  bool _manualCategory = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _qtyCtrl.dispose();
+    _unitCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Grocery Item'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextFormField(
+                controller: _nameCtrl,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Item name'),
+                onChanged: (String value) {
+                  if (!_manualCategory) {
+                    setState(() {
+                      _category = CategoryGuesser.guess(value);
+                    });
+                  }
+                },
+                validator: (String? v) =>
+                    Validators.requiredText(v, fieldName: 'Item name'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _qtyCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Qty'),
+                      validator: Validators.positiveQuantity,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _unitCtrl,
+                      decoration: const InputDecoration(labelText: 'Unit'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<GroceryCategory>(
+                initialValue: _category,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Category'),
+                items: GroceryCategory.values.map((GroceryCategory c) {
+                  return DropdownMenuItem<GroceryCategory>(
+                    value: c,
+                    child: Text(c.label),
+                  );
+                }).toList(),
+                onChanged: (GroceryCategory? value) {
+                  if (value != null) {
+                    setState(() {
+                      _category = value;
+                      _manualCategory = true;
+                    });
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop((
+                name: _nameCtrl.text.trim(),
+                quantity: QuantityFormatter.parse(_qtyCtrl.text) ?? 1.0,
+                unit: _unitCtrl.text.trim(),
+                category: _category,
+              ));
+            }
+          },
+          child: const Text('Add'),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditGroceryItemDialog extends StatefulWidget {
+  const _EditGroceryItemDialog({required this.item});
+
+  final GroceryItem item;
+
+  @override
+  State<_EditGroceryItemDialog> createState() => _EditGroceryItemDialogState();
+}
+
+class _EditGroceryItemDialogState extends State<_EditGroceryItemDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _qtyCtrl;
+  late final TextEditingController _unitCtrl;
+  late GroceryCategory _category;
+
+  @override
+  void initState() {
+    super.initState();
+    _qtyCtrl = TextEditingController(
+      text: QuantityFormatter.format(widget.item.quantity),
+    );
+    _unitCtrl = TextEditingController(text: widget.item.unit);
+    _category = widget.item.category;
+  }
+
+  @override
+  void dispose() {
+    _qtyCtrl.dispose();
+    _unitCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Edit ${widget.item.name}'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _qtyCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(labelText: 'Quantity'),
+                      validator: Validators.positiveQuantity,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _unitCtrl,
+                      decoration: const InputDecoration(labelText: 'Unit'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<GroceryCategory>(
+                initialValue: _category,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Category'),
+                items: GroceryCategory.values.map((GroceryCategory c) {
+                  return DropdownMenuItem<GroceryCategory>(
+                    value: c,
+                    child: Text(c.label),
+                  );
+                }).toList(),
+                onChanged: (GroceryCategory? value) {
+                  if (value != null) {
+                    setState(() => _category = value);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop((
+                quantity: QuantityFormatter.parse(_qtyCtrl.text) ??
+                    widget.item.quantity,
+                unit: _unitCtrl.text.trim(),
+                category: _category,
+              ));
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

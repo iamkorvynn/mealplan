@@ -24,97 +24,24 @@ class WeekPlannerScreen extends StatelessWidget {
     BuildContext context,
     PlannedMeal meal,
   ) async {
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController titleCtrl = TextEditingController(
-      text: meal.customTitle ?? '',
-    );
-    final TextEditingController notesCtrl = TextEditingController(
-      text: meal.notes,
-    );
-    final TextEditingController servingsCtrl = TextEditingController(
-      text: meal.servings.toString(),
-    );
-
-    final bool? saved = await showDialog<bool>(
+    final ({String title, String notes, int servings})? result =
+        await showDialog<({String title, String notes, int servings})>(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(
-            meal.isCustom
-                ? 'Edit Quick Meal'
-                : 'Edit ${meal.displayTitle(controller.recipesById)}',
-          ),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (meal.isCustom) ...<Widget>[
-                    TextFormField(
-                      controller: titleCtrl,
-                      decoration: const InputDecoration(labelText: 'Meal name'),
-                      validator: (String? v) =>
-                          Validators.requiredText(v, fieldName: 'Meal name'),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  TextFormField(
-                    controller: servingsCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Servings'),
-                    validator: (String? v) => Validators.positiveInt(
-                      v,
-                      fieldName: 'Servings',
-                      min: AppConstants.minServings,
-                      max: AppConstants.maxServings,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: notesCtrl,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes (optional)',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  Navigator.of(dialogContext).pop(true);
-                }
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _EditPlannedMealDialog(
+        meal: meal,
+        displayTitle: meal.displayTitle(controller.recipesById),
+      ),
     );
 
-    if (saved == true) {
-      final int servings =
-          int.tryParse(servingsCtrl.text.trim()) ?? meal.servings;
+    if (result != null) {
       await controller.updatePlannedMeal(
         meal.copyWith(
-          customTitle: meal.isCustom ? titleCtrl.text.trim() : meal.customTitle,
-          notes: notesCtrl.text.trim(),
-          servings: servings,
+          customTitle: meal.isCustom ? result.title : meal.customTitle,
+          notes: result.notes,
+          servings: result.servings,
         ),
       );
     }
-
-    titleCtrl.dispose();
-    notesCtrl.dispose();
-    servingsCtrl.dispose();
   }
 
   Future<void> _copyPreviousWeek(BuildContext context) async {
@@ -312,6 +239,114 @@ class WeekPlannerScreen extends StatelessWidget {
               },
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditPlannedMealDialog extends StatefulWidget {
+  const _EditPlannedMealDialog({
+    required this.meal,
+    required this.displayTitle,
+  });
+
+  final PlannedMeal meal;
+  final String displayTitle;
+
+  @override
+  State<_EditPlannedMealDialog> createState() => _EditPlannedMealDialogState();
+}
+
+class _EditPlannedMealDialogState extends State<_EditPlannedMealDialog> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _notesCtrl;
+  late final TextEditingController _servingsCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl = TextEditingController(text: widget.meal.customTitle ?? '');
+    _notesCtrl = TextEditingController(text: widget.meal.notes);
+    _servingsCtrl = TextEditingController(
+      text: widget.meal.servings.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _notesCtrl.dispose();
+    _servingsCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.meal.isCustom
+            ? 'Edit Quick Meal'
+            : 'Edit ${widget.displayTitle}',
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (widget.meal.isCustom) ...<Widget>[
+                TextFormField(
+                  controller: _titleCtrl,
+                  decoration: const InputDecoration(labelText: 'Meal name'),
+                  validator: (String? v) =>
+                      Validators.requiredText(v, fieldName: 'Meal name'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextFormField(
+                controller: _servingsCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Servings'),
+                validator: (String? v) => Validators.positiveInt(
+                  v,
+                  fieldName: 'Servings',
+                  min: AppConstants.minServings,
+                  max: AppConstants.maxServings,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _notesCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Notes (optional)',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              final int servings =
+                  int.tryParse(_servingsCtrl.text.trim()) ??
+                  widget.meal.servings;
+              Navigator.of(context).pop((
+                title: _titleCtrl.text.trim(),
+                notes: _notesCtrl.text.trim(),
+                servings: servings,
+              ));
+            }
+          },
+          child: const Text('Save'),
         ),
       ],
     );

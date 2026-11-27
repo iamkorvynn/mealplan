@@ -5,22 +5,58 @@ import 'ingredient_normalizer.dart';
 class CategoryGuesser {
   CategoryGuesser._();
 
+  /// Multi-word phrases evaluated before single words so compound staples
+  /// like "coconut milk" or "tomato paste" map to pantry rather than dairy/produce.
+  static const Map<GroceryCategory, List<String>> _phraseMap =
+      <GroceryCategory, List<String>>{
+    GroceryCategory.pantry: <String>[
+      'apple cider vinegar',
+      'baking powder',
+      'baking soda',
+      'basil pesto',
+      'brown sugar',
+      'chili flakes',
+      'coconut milk',
+      'garam masala',
+      'maple syrup',
+      'olive oil',
+      'peanut butter',
+      'soy sauce',
+      'tomato paste',
+    ],
+    GroceryCategory.dairy: <String>[
+      'almond milk',
+      'cream cheese',
+      'greek yogurt',
+      'half and half',
+      'oat milk',
+      'sour cream',
+    ],
+    GroceryCategory.meat: <String>[
+      'ground beef',
+      'ground turkey',
+    ],
+    GroceryCategory.produce: <String>[
+      'bell pepper',
+      'green bean',
+      'sweet potato',
+    ],
+  };
+
   static const Map<GroceryCategory, List<String>> _keywordMap =
       <GroceryCategory, List<String>>{
     GroceryCategory.produce: <String>[
       'apple',
       'avocado',
-      'banana',
       'basil',
-      'bell pepper',
+      'banana',
       'berry',
-      'berries',
       'broccoli',
       'cabbage',
       'carrot',
       'cauliflower',
       'celery',
-      'chives',
+      'chive',
       'cilantro',
       'coriander',
       'cucumber',
@@ -28,7 +64,6 @@ class CategoryGuesser {
       'garlic',
       'ginger',
       'grape',
-      'green bean',
       'herb',
       'kale',
       'lemon',
@@ -55,32 +90,24 @@ class CategoryGuesser {
       'spinach',
       'squash',
       'strawberry',
-      'sweet potato',
       'tomato',
       'zucchini',
     ],
     GroceryCategory.dairy: <String>[
-      'almond milk',
       'butter',
       'buttermilk',
       'cheddar',
       'cheese',
       'cream',
-      'cream cheese',
       'egg',
-      'eggs',
       'feta',
       'ghee',
-      'greek yogurt',
-      'half and half',
       'kefir',
       'milk',
       'mozzarella',
-      'oat milk',
       'paneer',
       'parmesan',
       'ricotta',
-      'sour cream',
       'whey',
       'yogurt',
     ],
@@ -93,8 +120,6 @@ class CategoryGuesser {
       'crab',
       'duck',
       'fish',
-      'ground beef',
-      'ground turkey',
       'ham',
       'lamb',
       'mince',
@@ -118,47 +143,36 @@ class CategoryGuesser {
     GroceryCategory.pantry: <String>[
       'almond',
       'bagel',
-      'baking powder',
-      'baking soda',
       'barley',
       'bean',
-      'beans',
       'bread',
       'broth',
-      'brown sugar',
       'can',
       'cereal',
       'chickpea',
-      'chili flakes',
       'cinnamon',
       'cocoa',
-      'coconut milk',
       'coffee',
       'cornstarch',
       'couscous',
       'cumin',
       'curry',
       'flour',
-      'garam masala',
       'honey',
       'hummus',
       'jam',
       'ketchup',
       'lentil',
-      'maple syrup',
       'mayo',
       'mayonnaise',
       'mustard',
       'noodle',
       'nut',
       'oat',
-      'oats',
       'oil',
-      'olive oil',
       'oregano',
       'paprika',
       'pasta',
-      'peanut butter',
       'pesto',
       'quinoa',
       'rice',
@@ -166,7 +180,6 @@ class CategoryGuesser {
       'salt',
       'sauce',
       'sesame',
-      'soy sauce',
       'spaghetti',
       'spice',
       'sriracha',
@@ -176,7 +189,6 @@ class CategoryGuesser {
       'tahini',
       'tea',
       'thyme',
-      'tomato paste',
       'tortellini',
       'tortilla',
       'turmeric',
@@ -194,29 +206,42 @@ class CategoryGuesser {
       return GroceryCategory.other;
     }
 
-    final List<String> words = normalized.split(' ');
-
     for (final MapEntry<GroceryCategory, List<String>> entry
-        in _keywordMap.entries) {
-      for (final String keyword in entry.value) {
-        if (normalized == keyword ||
-            words.contains(keyword) ||
-            (keyword.contains(' ') && normalized.contains(keyword))) {
+        in _phraseMap.entries) {
+      for (final String phrase in entry.value) {
+        if (_matchesWordBoundary(normalized, phrase)) {
           return entry.key;
         }
       }
     }
 
-    // Secondary substring check for plurals or compound words like "cherry tomatoes".
     for (final MapEntry<GroceryCategory, List<String>> entry
         in _keywordMap.entries) {
       for (final String keyword in entry.value) {
-        if (normalized.contains(keyword)) {
+        if (_matchesWordBoundary(normalized, keyword)) {
           return entry.key;
         }
       }
     }
 
     return GroceryCategory.other;
+  }
+
+  static bool _matchesWordBoundary(String normalized, String keyword) {
+    final String escaped = RegExp.escape(keyword);
+    final RegExp pattern = RegExp('(?:^|\\s)$escaped(?:s|es|ies)?(?:\$|\\s)');
+    if (pattern.hasMatch(normalized)) {
+      return true;
+    }
+    // Handle y -> ies pluralization (e.g. berry -> berries)
+    if (keyword.endsWith('y') && keyword.length > 2) {
+      final String stem = RegExp.escape(
+        keyword.substring(0, keyword.length - 1),
+      );
+      if (RegExp('(?:^|\\s)${stem}ies(?:\$|\\s)').hasMatch(normalized)) {
+        return true;
+      }
+    }
+    return false;
   }
 }

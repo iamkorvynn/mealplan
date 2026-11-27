@@ -235,9 +235,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           tooltip: 'Fewer servings',
                           icon: const Icon(Icons.remove_circle_outline),
                           onPressed: activeServings > AppConstants.minServings
-                              ? () => setState(
-                                    () => _previewServings = activeServings - 1,
-                                  )
+                              ? () => setState(() {
+                                    final int current =
+                                        _previewServings ?? recipe.servings;
+                                    _previewServings = (current - 1).clamp(
+                                      AppConstants.minServings,
+                                      AppConstants.maxServings,
+                                    );
+                                  })
                               : null,
                         ),
                         Text(
@@ -250,9 +255,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           tooltip: 'More servings',
                           icon: const Icon(Icons.add_circle_outline),
                           onPressed: activeServings < AppConstants.maxServings
-                              ? () => setState(
-                                    () => _previewServings = activeServings + 1,
-                                  )
+                              ? () => setState(() {
+                                    final int current =
+                                        _previewServings ?? recipe.servings;
+                                    _previewServings = (current + 1).clamp(
+                                      AppConstants.minServings,
+                                      AppConstants.maxServings,
+                                    );
+                                  })
                               : null,
                         ),
                       ],
