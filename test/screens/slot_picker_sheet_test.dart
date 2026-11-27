@@ -48,14 +48,14 @@ void main() {
 
       await tester.tap(find.text('Pick Meal'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('Add Breakfast'), findsOneWidget);
       expect(find.text('Berry Parfait'), findsOneWidget);
 
       await tester.tap(find.text('Berry Parfait'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(
         controller.mealForSlot('2026-11-27', MealType.breakfast)?.recipeId,
@@ -97,7 +97,7 @@ void main() {
 
       await tester.tap(find.text('Pick Meal'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.tap(find.text('Quick Meal'));
       await tester.pump();
