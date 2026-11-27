@@ -34,6 +34,11 @@ void main() {
       );
 
       expect(find.text('Nov 23 – 29'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Today'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Today'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Next week'));
@@ -64,7 +69,7 @@ void main() {
 
       await tester.tap(find.text('Breakfast').first);
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.tap(find.text('Quick Meal'));
       await tester.pump();
@@ -75,17 +80,17 @@ void main() {
       );
       await tester.tap(find.text('Add to Plan'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('Banana Pancakes'), findsOneWidget);
       expect(controller.selectedWeekMeals.length, 1);
 
       await tester.tap(find.byTooltip('Meal actions').first);
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text('Remove'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('Banana Pancakes'), findsNothing);
       expect(controller.selectedWeekMeals, isEmpty);
