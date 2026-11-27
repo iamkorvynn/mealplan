@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
 import '../utils/utils.dart';
-import 'meal_planrepository.dart';
+import 'meal_plan_repository.dart';
 import 'notification_service.dart';
 
 /// Central application state controller coordinating recipes, weekly plans,
