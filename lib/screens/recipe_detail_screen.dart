@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants.dart';
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
 import '../utils/date_utils.dart';
@@ -9,9 +10,9 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/meal_type_badge.dart';
 import 'recipe_form_screen.dart';
 
-/// Displays full details of a saved [Recipe], with actions to edit, delete,
-/// toggle favorite, or schedule it into the weekly plan.
-class RecipeDetailScreen extends StatelessWidget {
+/// Displays full details of a saved [Recipe], with live serving-scaling preview,
+/// edit/delete actions, favorite toggle, and weekly scheduling.
+class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
     super.key,
     required this.controller,
@@ -20,6 +21,13 @@ class RecipeDetailScreen extends StatelessWidget {
 
   final MealPlanController controller;
   final String recipeId;
+
+  @override
+  State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
+}
+
+class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+  int? _previewServings;
 
   Future<void> _deleteRecipe(BuildContext context, Recipe recipe) async {
     final bool confirmed = await showConfirmDialog(
@@ -31,14 +39,18 @@ class RecipeDetailScreen extends StatelessWidget {
       isDestructive: true,
     );
     if (!confirmed) return;
-    await controller.deleteRecipe(recipe.id);
+    await widget.controller.deleteRecipe(recipe.id);
     if (context.mounted) {
       Navigator.of(context).pop();
     }
   }
 
-  Future<void> _planRecipe(BuildContext context, Recipe recipe) async {
-    final List<DateTime> days = controller.selectedWeekDays;
+  Future<void> _planRecipe(
+    BuildContext context,
+    Recipe recipe,
+    int servings,
+  ) async {
+    final List<DateTime> days = widget.controller.selectedWeekDays;
     String selectedDateKey = AppDateUtils.dateKey(days.first);
     MealType selectedSlot = recipe.mealType;
 
@@ -104,11 +116,11 @@ class RecipeDetailScreen extends StatelessWidget {
     );
 
     if (confirmed == true) {
-      await controller.addPlannedMeal(
+      await widget.controller.addPlannedMeal(
         dateKey: selectedDateKey,
         mealType: selectedSlot,
         recipeId: recipe.id,
-        servings: recipe.servings,
+        servings: servings,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -123,9 +135,9 @@ class RecipeDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: widget.controller,
       builder: (BuildContext context, _) {
-        final Recipe? recipe = controller.recipesById[recipeId];
+        final Recipe? recipe = widget.controller.recipesById[widget.recipeId];
         if (recipe == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Recipe')),
@@ -133,6 +145,10 @@ class RecipeDetailScreen extends StatelessWidget {
           );
         }
 
+        final int activeServings = _previewServings ?? recipe.servings;
+        final List<Ingredient> scaledIngredients = recipe.scaledIngredients(
+          activeServings,
+        );
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -148,7 +164,8 @@ class RecipeDetailScreen extends StatelessWidget {
                   recipe.isFavorite ? Icons.star : Icons.star_border,
                   color: recipe.isFavorite ? scheme.tertiary : null,
                 ),
-                onPressed: () => controller.toggleRecipeFavorite(recipe),
+                onPressed: () =>
+                    widget.controller.toggleRecipeFavorite(recipe),
               ),
               IconButton(
                 tooltip: 'Edit recipe',
@@ -157,7 +174,7 @@ class RecipeDetailScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => RecipeFormScreen(
-                        controller: controller,
+                        controller: widget.controller,
                         existingRecipe: recipe,
                       ),
                     ),
@@ -193,21 +210,71 @@ class RecipeDetailScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        const Icon(Icons.tune, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            activeServings == recipe.servings
+                                ? 'Scale ingredients ($activeServings serv)'
+                                : 'Scaled preview ($activeServings serv)',
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Fewer servings',
+                          icon: const Icon(Icons.remove_circle_outline),
+                          onPressed: activeServings > AppConstants.minServings
+                              ? () => setState(
+                                    () => _previewServings = activeServings - 1,
+                                  )
+                              : null,
+                        ),
+                        Text(
+                          '$activeServings',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'More servings',
+                          icon: const Icon(Icons.add_circle_outline),
+                          onPressed: activeServings < AppConstants.maxServings
+                              ? () => setState(
+                                    () => _previewServings = activeServings + 1,
+                                  )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 FilledButton.icon(
-                  onPressed: () => _planRecipe(context, recipe),
+                  onPressed: () =>
+                      _planRecipe(context, recipe, activeServings),
                   icon: const Icon(Icons.calendar_today_outlined),
                   label: const Text('Plan This Recipe'),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Ingredients (${recipe.ingredients.length})',
+                  'Ingredients (${scaledIngredients.length})',
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
-                if (recipe.ingredients.isEmpty)
+                if (scaledIngredients.isEmpty)
                   Text(
                     'No ingredients listed.',
                     style: textTheme.bodyMedium?.copyWith(
@@ -217,7 +284,7 @@ class RecipeDetailScreen extends StatelessWidget {
                 else
                   Card(
                     child: Column(
-                      children: recipe.ingredients.map((Ingredient ing) {
+                      children: scaledIngredients.map((Ingredient ing) {
                         return ListTile(
                           title: Text(
                             ing.name,
