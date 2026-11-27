@@ -46,14 +46,14 @@ void main() {
 
       await tester.tap(find.text('Open Move'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.tap(find.text('Dinner'));
       await tester.pump();
 
       await tester.tap(find.text('Move Meal'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(controller.mealForSlot('2026-11-23', MealType.lunch), isNull);
       expect(
