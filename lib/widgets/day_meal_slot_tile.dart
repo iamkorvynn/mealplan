@@ -13,6 +13,7 @@ class DayMealSlotTile extends StatelessWidget {
     required this.onEdit,
     required this.onMove,
     required this.onDelete,
+    this.onSaveAsRecipe,
   });
 
   final MealType mealType;
@@ -22,6 +23,7 @@ class DayMealSlotTile extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onMove;
   final VoidCallback onDelete;
+  final VoidCallback? onSaveAsRecipe;
 
   @override
   Widget build(BuildContext context) {
@@ -138,13 +140,14 @@ class DayMealSlotTile extends StatelessWidget {
                     onEdit();
                   case 'move':
                     onMove();
+                  case 'save_recipe':
+                    onSaveAsRecipe?.call();
                   case 'delete':
                     onDelete();
                 }
               },
-              itemBuilder: (BuildContext context) =>
-                  const <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
                   value: 'edit',
                   child: ListTile(
                     leading: Icon(Icons.edit_outlined),
@@ -153,7 +156,7 @@ class DayMealSlotTile extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                PopupMenuItem<String>(
+                const PopupMenuItem<String>(
                   value: 'move',
                   child: ListTile(
                     leading: Icon(Icons.drive_file_move_outlined),
@@ -162,7 +165,17 @@ class DayMealSlotTile extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                PopupMenuItem<String>(
+                if (current.isCustom && onSaveAsRecipe != null)
+                  const PopupMenuItem<String>(
+                    value: 'save_recipe',
+                    child: ListTile(
+                      leading: Icon(Icons.bookmark_add_outlined),
+                      title: Text('Save as recipe'),
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                const PopupMenuItem<String>(
                   value: 'delete',
                   child: ListTile(
                     leading: Icon(Icons.delete_outline),
