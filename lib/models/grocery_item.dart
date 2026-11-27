@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../utils/quantity_formatter.dart';
 import 'grocery_category.dart';
 import 'grocery_contribution.dart';
 
@@ -39,6 +40,13 @@ class GroceryItem {
 
   /// Canonical grouping key combining normalized ingredient name and unit.
   String get aggregationKey => '$normalizedName::$normalizedUnit';
+
+  /// Formatted quantity and unit text for display.
+  String get formattedQuantity =>
+      QuantityFormatter.formatWithUnit(quantity, unit);
+
+  /// Number of distinct planned meals contributing to this item.
+  int get mealCount => contributions.length;
 
   /// Creates a copy with selectively updated fields.
   GroceryItem copyWith({
