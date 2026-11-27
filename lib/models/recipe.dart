@@ -29,6 +29,19 @@ class Recipe {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Whether this recipe specifies a preparation time.
+  bool get hasPrepTime => prepTimeMinutes != null && prepTimeMinutes! > 0;
+
+  /// Whether this recipe has non-empty preparation notes.
+  bool get hasNotes => notes.trim().isNotEmpty;
+
+  /// Number of ingredients in this recipe.
+  int get ingredientCount => ingredients.length;
+
+  /// Human-readable prep time label or empty string if unset.
+  String get formattedPrepTime =>
+      prepTimeMinutes == null ? '' : '$prepTimeMinutes min';
+
   /// Scales all ingredients proportionally for [targetServings].
   List<Ingredient> scaledIngredients(int targetServings) {
     if (servings <= 0 || targetServings <= 0 || targetServings == servings) {
