@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mealplan/models/models.dart';
 import 'package:mealplan/screens/week_planner_screen.dart';
 import 'package:mealplan/services/in_memory_meal_plan_repository.dart';
 import 'package:mealplan/services/meal_plan_controller.dart';
