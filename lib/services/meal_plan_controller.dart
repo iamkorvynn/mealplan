@@ -12,9 +12,9 @@ class MealPlanController extends ChangeNotifier {
     required MealPlanRepository repository,
     ReminderScheduler? reminderScheduler,
     DateTime Function()? clock,
-  })  : _repository = repository,
-        _reminderScheduler = reminderScheduler ?? NoOpReminderScheduler(),
-        _clock = clock ?? DateTime.now {
+  }) : _repository = repository,
+       _reminderScheduler = reminderScheduler ?? NoOpReminderScheduler(),
+       _clock = clock ?? DateTime.now {
     _selectedWeekStart = AppDateUtils.startOfWeek(_clock());
   }
 
