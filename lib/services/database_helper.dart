@@ -6,13 +6,12 @@ import '../core/constants.dart';
 /// Manages SQLite database initialization and schema creation for MealPlan.
 class DatabaseHelper {
   DatabaseHelper({
-    DatabaseFactory? factory,
-    String? databasePath,
-  }) : _factory = factory,
-       _databasePath = databasePath;
+    this.factory,
+    this.databasePath,
+  });
 
-  final DatabaseFactory? _factory;
-  final String? _databasePath;
+  final DatabaseFactory? factory;
+  final String? databasePath;
   Database? _database;
 
   /// Opens or returns the active [Database] instance.
@@ -20,8 +19,8 @@ class DatabaseHelper {
     if (_database != null && _database!.isOpen) {
       return _database!;
     }
-    final DatabaseFactory dbFactory = _factory ?? databaseFactory;
-    final String resolvedPath = _databasePath ??
+    final DatabaseFactory dbFactory = factory ?? databaseFactory;
+    final String resolvedPath = databasePath ??
         p.join(await dbFactory.getDatabasesPath(), AppConstants.databaseName);
 
     _database = await dbFactory.openDatabase(
