@@ -129,4 +129,22 @@ class AppDateUtils {
   static String shortWeekdayName(int weekday) {
     return _shortWeekdayNames[(weekday - 1).clamp(0, 6)];
   }
+
+  /// Whether [date] is strictly before [today] on the calendar.
+  static bool isPastDay(DateTime date, DateTime today) {
+    return stripTime(date).isBefore(stripTime(today));
+  }
+
+  /// Returns `Today`, `Tomorrow`, `Yesterday`, or the formatted day header.
+  static String relativeDayLabel(DateTime date, DateTime today) {
+    final DateTime cleanDate = stripTime(date);
+    final DateTime cleanToday = stripTime(today);
+    final int diffDays = cleanDate.difference(cleanToday).inDays;
+    return switch (diffDays) {
+      0 => 'Today',
+      1 => 'Tomorrow',
+      -1 => 'Yesterday',
+      _ => formatDayHeader(cleanDate),
+    };
+  }
 }
