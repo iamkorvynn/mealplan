@@ -2,23 +2,22 @@ import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
 import '../utils/utils.dart';
-import 'meal_plan_repository.dart';
+import 'meal_planrepository.dart';
 import 'notification_service.dart';
 
 /// Central application state controller coordinating recipes, weekly plans,
 /// auto-generated grocery lists, statistics, and settings.
 class MealPlanController extends ChangeNotifier {
   MealPlanController({
-    required MealPlanRepository repository,
+    required this.repository,
     ReminderScheduler? reminderScheduler,
     DateTime Function()? clock,
-  }) : _repository = repository,
-       _reminderScheduler = reminderScheduler ?? NoOpReminderScheduler(),
+  }) : _reminderScheduler = reminderScheduler ?? NoOpReminderScheduler(),
        _clock = clock ?? DateTime.now {
     _selectedWeekStart = AppDateUtils.startOfWeek(_clock());
   }
 
-  final MealPlanRepository _repository;
+  final MealPlanRepository repository;
   final ReminderScheduler _reminderScheduler;
   final DateTime Function() _clock;
 
@@ -53,14 +52,14 @@ class MealPlanController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.initialize();
-      _settings = await _repository.getSettings();
+      await repository.initialize();
+      _settings = await repository.getSettings();
       _selectedWeekStart = AppDateUtils.startOfWeek(
         _clock(),
         weekStartDay: _settings.weekStartDay,
       );
-      _recipes = await _repository.getAllRecipes();
-      _plannedMeals = await _repository.getAllPlannedMeals();
+      _recipes = await repository.getAllRecipes();
+      _plannedMeals = await repository.getAllPlannedMeals();
       await _loadOrSyncGroceryForWeek(selectedWeekStartKey);
       _isInitialized = true;
     } finally {
@@ -176,8 +175,8 @@ class MealPlanController extends ChangeNotifier {
       createdAt: _clock(),
     );
 
-    await _repository.savePlannedMeal(meal);
-    _plannedMeals = await _repository.getAllPlannedMeals();
+    await repository.savePlannedMeal(meal);
+    _plannedMeals = await repository.getAllPlannedMeals();
     await _syncAffectedWeekGrocery(dateKey);
     notifyListeners();
     return meal;
@@ -185,8 +184,8 @@ class MealPlanController extends ChangeNotifier {
 
   /// Updates an existing planned meal's details (servings, notes, recipe, or title).
   Future<void> updatePlannedMeal(PlannedMeal updated) async {
-    await _repository.savePlannedMeal(updated);
-    _plannedMeals = await _repository.getAllPlannedMeals();
+    await repository.savePlannedMeal(updated);
+    _plannedMeals = await repository.getAllPlannedMeals();
     await _syncAffectedWeekGrocery(updated.dateKey);
     notifyListeners();
   }
@@ -211,8 +210,8 @@ class MealPlanController extends ChangeNotifier {
       );
     }
 
-    await _repository.savePlannedMeals(updates);
-    _plannedMeals = await _repository.getAllPlannedMeals();
+    await repository.savePlannedMeals(updates);
+    _plannedMeals = await repository.getAllPlannedMeals();
     await _syncAffectedWeekGrocery(meal.dateKey);
     if (_weekStartKeyForDateKey(targetDateKey) !=
         _weekStartKeyForDateKey(meal.dateKey)) {
@@ -223,8 +222,8 @@ class MealPlanController extends ChangeNotifier {
 
   /// Removes a planned meal and refreshes the week's grocery list.
   Future<void> deletePlannedMeal(PlannedMeal meal) async {
-    await _repository.deletePlannedMeal(meal.id);
-    _plannedMeals = await _repository.getAllPlannedMeals();
+    await repository.deletePlannedMeal(meal.id);
+    _plannedMeals = await repository.getAllPlannedMeals();
     await _syncAffectedWeekGrocery(meal.dateKey);
     notifyListeners();
   }
@@ -281,8 +280,8 @@ class MealPlanController extends ChangeNotifier {
       createdAt: now,
       updatedAt: now,
     );
-    await _repository.saveRecipe(recipe);
-    _recipes = await _repository.getAllRecipes();
+    await repository.saveRecipe(recipe);
+    _recipes = await repository.getAllRecipes();
     notifyListeners();
     return recipe;
   }
@@ -302,8 +301,8 @@ class MealPlanController extends ChangeNotifier {
           )
           .toList(),
     );
-    await _repository.saveRecipe(updated);
-    _recipes = await _repository.getAllRecipes();
+    await repository.saveRecipe(updated);
+    _recipes = await repository.getAllRecipes();
     await regenerateGroceryList(preserveEdits: true);
     notifyListeners();
   }
@@ -313,15 +312,15 @@ class MealPlanController extends ChangeNotifier {
       isFavorite: !recipe.isFavorite,
       updatedAt: _clock(),
     );
-    await _repository.saveRecipe(toggled);
-    _recipes = await _repository.getAllRecipes();
+    await repository.saveRecipe(toggled);
+    _recipes = await repository.getAllRecipes();
     notifyListeners();
   }
 
   Future<void> deleteRecipe(String recipeId) async {
-    await _repository.deleteRecipe(recipeId);
-    _recipes = await _repository.getAllRecipes();
-    _plannedMeals = await _repository.getAllPlannedMeals();
+    await repository.deleteRecipe(recipeId);
+    _recipes = await repository.getAllRecipes();
+    _plannedMeals = await repository.getAllPlannedMeals();
     await regenerateGroceryList(preserveEdits: true);
     notifyListeners();
   }
@@ -345,7 +344,7 @@ class MealPlanController extends ChangeNotifier {
 
   Future<void> toggleGroceryItemChecked(GroceryItem item) async {
     final GroceryItem updated = item.copyWith(isChecked: !item.isChecked);
-    await _repository.saveGroceryItem(updated);
+    await repository.saveGroceryItem(updated);
     _groceryItems = await _getSortedGroceryItems(selectedWeekStartKey);
     notifyListeners();
   }
@@ -375,7 +374,7 @@ class MealPlanController extends ChangeNotifier {
       isManual: true,
       createdAt: _clock(),
     );
-    await _repository.saveGroceryItem(item);
+    await repository.saveGroceryItem(item);
     _groceryItems = await _getSortedGroceryItems(selectedWeekStartKey);
     notifyListeners();
   }
@@ -394,13 +393,13 @@ class MealPlanController extends ChangeNotifier {
       category: newCategory ?? item.category,
       isEdited: true,
     );
-    await _repository.saveGroceryItem(updated);
+    await repository.saveGroceryItem(updated);
     _groceryItems = await _getSortedGroceryItems(selectedWeekStartKey);
     notifyListeners();
   }
 
   Future<void> deleteGroceryItem(String itemId) async {
-    await _repository.deleteGroceryItem(itemId);
+    await repository.deleteGroceryItem(itemId);
     _groceryItems = await _getSortedGroceryItems(selectedWeekStartKey);
     notifyListeners();
   }
@@ -409,7 +408,7 @@ class MealPlanController extends ChangeNotifier {
     final List<GroceryItem> remaining = _groceryItems
         .where((GroceryItem item) => !item.isChecked)
         .toList();
-    await _repository.replaceGroceryItemsForWeek(
+    await repository.replaceGroceryItemsForWeek(
       selectedWeekStartKey,
       remaining,
     );
@@ -418,7 +417,7 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<void> clearAllGroceryItems() async {
-    await _repository.clearGroceryItemsForWeek(selectedWeekStartKey);
+    await repository.clearGroceryItemsForWeek(selectedWeekStartKey);
     _groceryItems = <GroceryItem>[];
     notifyListeners();
   }
@@ -442,7 +441,7 @@ class MealPlanController extends ChangeNotifier {
           )
         : generated;
 
-    await _repository.replaceGroceryItemsForWeek(weekKey, finalItems);
+    await repository.replaceGroceryItemsForWeek(weekKey, finalItems);
     _groceryItems = await _getSortedGroceryItems(weekKey);
     notifyListeners();
   }
@@ -465,7 +464,7 @@ class MealPlanController extends ChangeNotifier {
     final bool weekStartChanged =
         updated.weekStartDay != _settings.weekStartDay;
     _settings = updated;
-    await _repository.saveSettings(updated);
+    await repository.saveSettings(updated);
     await _reminderScheduler.syncDailyReminder(
       enabled: updated.notificationsEnabled,
       hour: updated.reminderHour,
@@ -483,7 +482,7 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<void> clearAllData() async {
-    await _repository.clearAllData();
+    await repository.clearAllData();
     await _reminderScheduler.cancelAll();
     _recipes = <Recipe>[];
     _plannedMeals = <PlannedMeal>[];
@@ -536,7 +535,7 @@ class MealPlanController extends ChangeNotifier {
     DateTime weekStart,
     String weekKey,
   ) async {
-    final List<GroceryItem> existing = await _repository.getGroceryItemsForWeek(
+    final List<GroceryItem> existing = await repository.getGroceryItemsForWeek(
       weekKey,
     );
     final List<PlannedMeal> weekMeals = mealsForWeek(weekStart);
@@ -551,11 +550,11 @@ class MealPlanController extends ChangeNotifier {
       existing: existing,
       preserveEdits: true,
     );
-    await _repository.replaceGroceryItemsForWeek(weekKey, merged);
+    await repository.replaceGroceryItemsForWeek(weekKey, merged);
   }
 
   Future<List<GroceryItem>> _getSortedGroceryItems(String weekKey) async {
-    final List<GroceryItem> items = await _repository.getGroceryItemsForWeek(
+    final List<GroceryItem> items = await repository.getGroceryItemsForWeek(
       weekKey,
     );
     GroceryAggregator.sortItems(items);
