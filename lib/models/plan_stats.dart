@@ -82,4 +82,15 @@ class PlanStats {
     if (totalSlotsThisWeek <= 0) return 0.0;
     return (slotsFilledThisWeek / totalSlotsThisWeek).clamp(0.0, 1.0);
   }
+
+  /// Whether any meals are planned in the current week.
+  bool get hasPlannedMeals => mealsPlannedThisWeek > 0;
+
+  /// Difference in planned meals compared to the immediately preceding week.
+  int get weekOverWeekDelta {
+    if (weeklyTrend.length < 2) return 0;
+    final int current = weeklyTrend.last.mealCount;
+    final int previous = weeklyTrend[weeklyTrend.length - 2].mealCount;
+    return current - previous;
+  }
 }
