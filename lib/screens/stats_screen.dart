@@ -94,11 +94,41 @@ class StatsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          'Week-over-Week Meals',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                'Week-over-Week Meals',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            if (stats.weekOverWeekDelta != 0)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: stats.weekOverWeekDelta > 0
+                                      ? scheme.primaryContainer
+                                      : scheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  stats.weekOverWeekDelta > 0
+                                      ? '+${stats.weekOverWeekDelta} vs last wk'
+                                      : '${stats.weekOverWeekDelta} vs last wk',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: stats.weekOverWeekDelta > 0
+                                        ? scheme.onPrimaryContainer
+                                        : scheme.onSecondaryContainer,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Text(
