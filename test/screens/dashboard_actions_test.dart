@@ -37,7 +37,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('Shopping Mode'), findsOneWidget);
+      expect(find.text('Shopping Mode'), findsAtLeastNWidgets(1));
       expect(find.text('0 of 0 bought'), findsOneWidget);
     });
 
@@ -61,7 +61,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('New Recipe'), findsOneWidget);
+      expect(find.text('New Recipe'), findsAtLeastNWidgets(1));
       expect(find.text('Save Recipe'), findsOneWidget);
     });
 

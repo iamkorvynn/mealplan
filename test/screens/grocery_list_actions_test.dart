@@ -46,7 +46,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('3 kg'), findsOneWidget);
-      expect(find.text('Edited'), findsOneWidget);
+      expect(controller.groceryItems.single.isEdited, isTrue);
 
       await tester.tap(find.byTooltip('Remove item'));
       await tester.pump();

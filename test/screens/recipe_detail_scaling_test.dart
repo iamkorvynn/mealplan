@@ -43,6 +43,7 @@ void main() {
       expect(find.text('1 cup'), findsOneWidget);
 
       await tester.tap(find.byTooltip('More servings'));
+      await tester.pump();
       await tester.tap(find.byTooltip('More servings'));
       await tester.pump();
 

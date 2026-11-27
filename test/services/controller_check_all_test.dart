@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mealplan/models/models.dart';
 import 'package:mealplan/services/in_memory_meal_plan_repository.dart';
 import 'package:mealplan/services/meal_plan_controller.dart';
 import 'package:mealplan/services/notification_service.dart';

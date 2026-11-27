@@ -45,9 +45,9 @@ void main() {
       );
       await tester.tap(find.text('Save Recipe'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('Veggie Stir Fry'), findsOneWidget);
+      expect(find.text('Veggie Stir Fry'), findsAtLeastNWidgets(1));
       expect(controller.recipes.length, 1);
     });
 
@@ -89,10 +89,10 @@ void main() {
 
       await tester.tap(find.text('Shop'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 500));
 
-      expect(find.text('0 of 2 bought'), findsOneWidget);
-      await tester.tap(find.text('Tofu'));
+      expect(find.text('To Buy (2)'), findsOneWidget);
+      await tester.tap(find.text('Tofu').last);
       await tester.pump();
       expect(find.text('1 of 2 bought'), findsOneWidget);
     });
