@@ -76,18 +76,18 @@ void main() {
 
       await tester.tap(find.byTooltip('Meal actions'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text('Move to slot'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(moved, isTrue);
 
       await tester.tap(find.byTooltip('Meal actions'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text('Remove'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(deleted, isTrue);
     });
   });
