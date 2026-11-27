@@ -12,15 +12,30 @@ import '../widgets/grocery_item_tile.dart';
 import '../widgets/meal_breakdown_sheet.dart';
 import 'shopping_mode_screen.dart';
 
-/// Auto-generated weekly grocery list grouped by aisle category, with manual
-/// additions, quantity edits, per-meal breakdown, and Shopping Mode launch.
-class GroceryListScreen extends StatelessWidget {
+/// Auto-generated weekly grocery list grouped by aisle category, with search,
+/// hide-checked filter, manual additions, quantity edits, per-meal breakdown,
+/// and Shopping Mode launch.
+class GroceryListScreen extends StatefulWidget {
   const GroceryListScreen({
     super.key,
     required this.controller,
   });
 
   final MealPlanController controller;
+
+  @override
+  State<GroceryListScreen> createState() => _GroceryListScreenState();
+}
+
+class _GroceryListScreenState extends State<GroceryListScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  bool _hideChecked = false;
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _showAddItemDialog(BuildContext context) async {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -130,7 +145,7 @@ class GroceryListScreen extends StatelessWidget {
 
     if (confirmed == true) {
       final double qty = QuantityFormatter.parse(qtyCtrl.text) ?? 1.0;
-      await controller.addManualGroceryItem(
+      await widget.controller.addManualGroceryItem(
         name: nameCtrl.text.trim(),
         quantity: qty,
         unit: unitCtrl.text.trim(),
@@ -238,7 +253,7 @@ class GroceryListScreen extends StatelessWidget {
 
     if (confirmed == true) {
       final double qty = QuantityFormatter.parse(qtyCtrl.text) ?? item.quantity;
-      await controller.updateGroceryItemQuantity(
+      await widget.controller.updateGroceryItemQuantity(
         item: item,
         newQuantity: qty,
         newUnit: unitCtrl.text.trim(),
@@ -259,7 +274,7 @@ class GroceryListScreen extends StatelessWidget {
       isDestructive: true,
     );
     if (confirmed) {
-      await controller.clearAllGroceryItems();
+      await widget.controller.clearAllGroceryItems();
     }
   }
 
@@ -267,11 +282,24 @@ class GroceryListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final List<GroceryItem> items = controller.groceryItems;
+    final List<GroceryItem> allItems = widget.controller.groceryItems;
+    final String query = _searchCtrl.text.trim().toLowerCase();
+
+    final List<GroceryItem> visibleItems = allItems.where((GroceryItem item) {
+      if (_hideChecked && item.isChecked) return false;
+      if (query.isEmpty) return true;
+      return item.normalizedName.contains(query);
+    }).toList();
+
     final Map<GroceryCategory, List<GroceryItem>> grouped =
-        controller.groupedGroceryItems;
-    final int total = controller.totalGroceryCount;
-    final int checked = controller.checkedGroceryCount;
+        <GroceryCategory, List<GroceryItem>>{};
+    for (final GroceryItem item in visibleItems) {
+      grouped.putIfAbsent(item.category, () => <GroceryItem>[]).add(item);
+    }
+
+    final int total = widget.controller.totalGroceryCount;
+    final int checked = widget.controller.checkedGroceryCount;
+    final bool allChecked = total > 0 && checked == total;
 
     return Scaffold(
       body: Column(
@@ -291,7 +319,7 @@ class GroceryListScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                'Week of ${AppDateUtils.formatWeekRange(controller.selectedWeekStart)}',
+                                'Week of ${AppDateUtils.formatWeekRange(widget.controller.selectedWeekStart)}',
                                 style: textTheme.labelMedium?.copyWith(
                                   color: scheme.primary,
                                   fontWeight: FontWeight.w700,
@@ -310,13 +338,13 @@ class GroceryListScreen extends StatelessWidget {
                           ),
                         ),
                         FilledButton.icon(
-                          onPressed: items.isEmpty
+                          onPressed: allItems.isEmpty
                               ? null
                               : () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute<void>(
                                       builder: (_) => ShoppingModeScreen(
-                                        controller: controller,
+                                        controller: widget.controller,
                                       ),
                                     ),
                                   );
@@ -343,22 +371,40 @@ class GroceryListScreen extends StatelessWidget {
                       children: <Widget>[
                         OutlinedButton.icon(
                           onPressed: () =>
-                              controller.regenerateGroceryList(
+                              widget.controller.regenerateGroceryList(
                             preserveEdits: false,
                           ),
                           icon: const Icon(Icons.refresh, size: 18),
                           label: const Text('Regenerate'),
                         ),
+                        if (total > 0)
+                          OutlinedButton.icon(
+                            onPressed: () => widget.controller
+                                .setAllGroceryItemsChecked(!allChecked),
+                            icon: Icon(
+                              allChecked
+                                  ? Icons.remove_done
+                                  : Icons.done_all,
+                              size: 18,
+                            ),
+                            label: Text(allChecked ? 'Uncheck All' : 'Check All'),
+                          ),
                         if (checked > 0)
                           OutlinedButton.icon(
-                            onPressed: controller.clearCheckedGroceryItems,
-                            icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                            onPressed: widget.controller.clearCheckedGroceryItems,
+                            icon: const Icon(
+                              Icons.cleaning_services_outlined,
+                              size: 18,
+                            ),
                             label: const Text('Clear Checked'),
                           ),
                         if (total > 0)
                           TextButton.icon(
                             onPressed: () => _confirmClearAll(context),
-                            icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+                            icon: const Icon(
+                              Icons.delete_sweep_outlined,
+                              size: 18,
+                            ),
                             label: const Text('Clear All'),
                           ),
                       ],
@@ -368,15 +414,55 @@ class GroceryListScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (allItems.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _searchCtrl,
+                      decoration: InputDecoration(
+                        hintText: 'Filter grocery items...',
+                        prefixIcon: const Icon(Icons.search, size: 20),
+                        isDense: true,
+                        suffixIcon: _searchCtrl.text.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear filter',
+                                icon: const Icon(Icons.clear, size: 18),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() {});
+                                },
+                              )
+                            : null,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Hide bought'),
+                    selected: _hideChecked,
+                    onSelected: (bool v) => setState(() => _hideChecked = v),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
-            child: items.isEmpty
+            child: visibleItems.isEmpty
                 ? EmptyStateView(
                     icon: Icons.shopping_cart_outlined,
-                    title: 'Grocery list is empty',
-                    subtitle:
-                        'Plan meals with saved recipes for this week to auto-generate ingredients, or add items manually.',
-                    actionLabel: 'Add Item',
-                    onAction: () => _showAddItemDialog(context),
+                    title: allItems.isEmpty
+                        ? 'Grocery list is empty'
+                        : 'No matching items',
+                    subtitle: allItems.isEmpty
+                        ? 'Plan meals with saved recipes for this week to auto-generate ingredients, or add items manually.'
+                        : 'Adjust your filter or unhide bought items.',
+                    actionLabel: allItems.isEmpty ? 'Add Item' : null,
+                    onAction: allItems.isEmpty
+                        ? () => _showAddItemDialog(context)
+                        : null,
                   )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
@@ -418,12 +504,12 @@ class GroceryListScreen extends StatelessWidget {
                               padding: const EdgeInsets.only(bottom: 8),
                               child: GroceryItemTile(
                                 item: item,
-                                onToggleChecked: () =>
-                                    controller.toggleGroceryItemChecked(item),
+                                onToggleChecked: () => widget.controller
+                                    .toggleGroceryItemChecked(item),
                                 onEdit: () =>
                                     _showEditItemDialog(context, item),
                                 onDelete: () =>
-                                    controller.deleteGroceryItem(item.id),
+                                    widget.controller.deleteGroceryItem(item.id),
                                 onShowBreakdown: item.contributions.isEmpty
                                     ? null
                                     : () => showMealBreakdownSheet(
