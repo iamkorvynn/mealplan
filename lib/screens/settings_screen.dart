@@ -73,17 +73,18 @@ class SettingsScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Settings'),
+            title: const Text(
+              'Settings',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: <Widget>[
-              Text(
-                'Planning Preferences',
-                style: textTheme.titleSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+              _SettingsSectionLabel(
+                icon: Icons.restaurant_menu,
+                color: scheme.primary,
+                title: 'Planning Preferences',
               ),
               const SizedBox(height: 8),
               Card(
@@ -91,7 +92,10 @@ class SettingsScreen extends StatelessWidget {
                   children: <Widget>[
                     ListTile(
                       leading: const Icon(Icons.calendar_today_outlined),
-                      title: const Text('Week starts on'),
+                      title: const Text(
+                        'Week starts on',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       trailing: DropdownButton<int>(
                         value: settings.weekStartDay,
                         underline: const SizedBox.shrink(),
@@ -114,7 +118,10 @@ class SettingsScreen extends StatelessWidget {
                     const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.people_outline),
-                      title: const Text('Default servings'),
+                      title: const Text(
+                        'Default servings',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text('${settings.defaultServings} servings'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -135,7 +142,7 @@ class SettingsScreen extends StatelessWidget {
                           Text(
                             '${settings.defaultServings}',
                             style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                           IconButton(
@@ -158,12 +165,10 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
-                'Appearance',
-                style: textTheme.titleSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+              _SettingsSectionLabel(
+                icon: Icons.palette_outlined,
+                color: scheme.primary,
+                title: 'Appearance',
               ),
               const SizedBox(height: 8),
               Card(
@@ -174,9 +179,16 @@ class SettingsScreen extends StatelessWidget {
                     children: <Widget>[
                       const Text(
                         'Theme Mode',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Choose how MealPlan looks on your device',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       SegmentedButton<AppThemeMode>(
                         segments: AppThemeMode.values.map((AppThemeMode mode) {
                           return ButtonSegment<AppThemeMode>(
@@ -196,12 +208,10 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
-                'Notifications',
-                style: textTheme.titleSmall?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+              _SettingsSectionLabel(
+                icon: Icons.notifications_none_outlined,
+                color: scheme.primary,
+                title: 'Notifications',
               ),
               const SizedBox(height: 8),
               Card(
@@ -209,7 +219,10 @@ class SettingsScreen extends StatelessWidget {
                   children: <Widget>[
                     SwitchListTile(
                       secondary: const Icon(Icons.notifications_outlined),
-                      title: const Text('Daily meal prep reminder'),
+                      title: const Text(
+                        'Daily meal prep reminder',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: const Text('Local on-device notification'),
                       value: settings.notificationsEnabled,
                       onChanged: (bool value) {
@@ -222,7 +235,10 @@ class SettingsScreen extends StatelessWidget {
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.access_time),
-                        title: const Text('Reminder time'),
+                        title: const Text(
+                          'Reminder time',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         trailing: TextButton(
                           onPressed: () =>
                               _pickReminderTime(context, settings),
@@ -234,17 +250,26 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
-                'Local Storage',
-                style: textTheme.titleSmall?.copyWith(
-                  color: scheme.error,
-                  fontWeight: FontWeight.w700,
-                ),
+              _SettingsSectionLabel(
+                icon: Icons.storage_outlined,
+                color: scheme.error,
+                title: 'Local Storage',
               ),
               const SizedBox(height: 8),
               Card(
                 child: ListTile(
-                  leading: Icon(Icons.delete_forever_outlined, color: scheme.error),
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: scheme.errorContainer.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.delete_forever_outlined,
+                      color: scheme.error,
+                    ),
+                  ),
                   title: Text(
                     'Clear All Data',
                     style: TextStyle(
@@ -255,13 +280,55 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: const Text(
                     'Reset recipes, weekly plans, grocery list, and settings',
                   ),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: scheme.error,
+                  ),
                   onTap: () => _confirmClearAllData(context),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: Text(
+                  'MealPlan • v1.1.0',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _SettingsSectionLabel extends StatelessWidget {
+  const _SettingsSectionLabel({
+    required this.icon,
+    required this.color,
+    required this.title,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 17, color: color),
+        const SizedBox(width: 7),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+              ),
+        ),
+      ],
     );
   }
 }

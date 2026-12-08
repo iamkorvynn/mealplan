@@ -39,10 +39,12 @@ void main() {
       expect(controller.settings.themeMode, AppThemeMode.dark);
 
       await tester.scrollUntilVisible(
-        find.text('Clear All Data'),
+        find.text('MealPlan • v1.1.0'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      expect(find.text('MealPlan • v1.1.0'), findsOneWidget);
+
       await tester.tap(find.text('Clear All Data'));
       await tester.pump();
       await tester.pump();
