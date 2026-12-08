@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/plan_stats.dart';
+import '../theme/app_theme.dart';
 
-/// Displays a clean bar chart comparing planned meal counts across recent weeks.
+/// Displays a pill-track bar chart comparing planned meal counts across recent weeks
+/// in Warm Kitchen basil green and saffron amber.
 class WeekComparisonChart extends StatelessWidget {
   const WeekComparisonChart({
     super.key,
@@ -19,6 +21,7 @@ class WeekComparisonChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (weeklyTrend.isEmpty) {
       return const SizedBox.shrink();
@@ -29,16 +32,18 @@ class WeekComparisonChart extends StatelessWidget {
       (int maxVal, WeeklyMealCount item) => math.max(maxVal, item.mealCount),
     );
 
+    final Color secondaryBarColor =
+        isDark ? const Color(0xFFF3C669) : AppTheme.saffronAmber;
+
     return SizedBox(
-      height: 168,
+      height: 172,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: weeklyTrend.map((WeeklyMealCount week) {
           final bool isSelected = week.weekStartKey == selectedWeekStartKey;
           final double barRatio = week.mealCount / maxCount;
-          final double barHeight = week.mealCount == 0
-              ? 4
-              : math.max(14, barRatio * 104);
+          final double barHeight =
+              week.mealCount == 0 ? 6 : math.max(16, barRatio * 104);
 
           return Expanded(
             child: Padding(
@@ -49,7 +54,7 @@ class WeekComparisonChart extends StatelessWidget {
                   Text(
                     '${week.mealCount}',
                     style: textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: isSelected
                           ? scheme.primary
                           : scheme.onSurfaceVariant,
@@ -57,16 +62,19 @@ class WeekComparisonChart extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Container(
-                    height: barHeight,
-                    width: double.infinity,
-                    constraints: const BoxConstraints(maxWidth: 32),
+                    height: 108,
+                    width: 24,
+                    alignment: Alignment.bottomCenter,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? scheme.primary
-                          : scheme.secondaryContainer,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(8),
-                        bottom: Radius.circular(4),
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Container(
+                      height: barHeight,
+                      width: 24,
+                      decoration: BoxDecoration(
+                        color: isSelected ? scheme.primary : secondaryBarColor,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
@@ -80,7 +88,7 @@ class WeekComparisonChart extends StatelessWidget {
                           ? scheme.primary
                           : scheme.onSurfaceVariant,
                       fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.normal,
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                 ],

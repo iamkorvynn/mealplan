@@ -38,7 +38,8 @@ class CompletionRing extends StatelessWidget {
           progress: clamped,
           strokeWidth: strokeWidth,
           progressColor: progressColor ?? scheme.primary,
-          trackColor: trackColor ?? scheme.surfaceContainerHighest,
+          trackColor:
+              trackColor ?? scheme.surfaceContainerHighest.withValues(alpha: 0.75),
         ),
         child: Center(
           child: Column(
@@ -47,13 +48,15 @@ class CompletionRing extends StatelessWidget {
               Text(
                 centerTitle,
                 style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                 ),
               ),
               Text(
                 centerSubtitle,
                 style: textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

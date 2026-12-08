@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
+import '../theme/app_theme.dart';
 
-/// Displays a single meal slot (Breakfast/Lunch/Dinner/Snack) for a day.
+/// Displays a single scannable meal slot (Breakfast/Lunch/Dinner/Snack) for a day.
 class DayMealSlotTile extends StatelessWidget {
   const DayMealSlotTile({
     super.key,
@@ -29,24 +30,40 @@ class DayMealSlotTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final Color slotColor = AppTheme.mealSlotColor(
+      mealType,
+      Theme.of(context).brightness,
+    );
     final PlannedMeal? current = meal;
 
     if (current == null) {
       return InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: onAdd,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.7),
+              color: scheme.outlineVariant.withValues(alpha: 0.75),
             ),
-            color: scheme.surface,
+            color: scheme.surface.withValues(alpha: 0.65),
           ),
           child: Row(
             children: <Widget>[
-              Icon(mealType.icon, size: 18, color: scheme.onSurfaceVariant),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  mealType.icon,
+                  size: 16,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(width: 10),
               Text(
                 mealType.label,
@@ -56,7 +73,19 @@ class DayMealSlotTile extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Icon(Icons.add_circle_outline, size: 18, color: scheme.primary),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer.withValues(alpha: 0.5),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.add,
+                  size: 16,
+                  color: scheme.primary,
+                ),
+              ),
             ],
           ),
         ),
@@ -65,20 +94,27 @@ class DayMealSlotTile extends StatelessWidget {
 
     final String title = current.displayTitle(recipesById);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       onTap: onEdit,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        padding: const EdgeInsets.fromLTRB(10, 9, 4, 9),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: scheme.primaryContainer.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(14),
+          color: scheme.surfaceContainerLow.withValues(alpha: 0.75),
           border: Border.all(
-            color: scheme.primary.withValues(alpha: 0.35),
+            color: slotColor.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
           children: <Widget>[
-            Icon(mealType.icon, size: 18, color: scheme.primary),
+            Container(
+              width: 4,
+              height: 34,
+              decoration: BoxDecoration(
+                color: slotColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -89,8 +125,8 @@ class DayMealSlotTile extends StatelessWidget {
                       Text(
                         mealType.label,
                         style: textTheme.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
+                          color: slotColor,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -106,18 +142,19 @@ class DayMealSlotTile extends StatelessWidget {
                           '· Quick',
                           style: textTheme.labelSmall?.copyWith(
                             color: scheme.secondary,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ],
                   ),
+                  const SizedBox(height: 1),
                   Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (current.notes.isNotEmpty)

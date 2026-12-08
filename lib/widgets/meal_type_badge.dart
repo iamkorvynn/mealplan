@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/meal_type.dart';
+import '../theme/app_theme.dart';
 
-/// Compact pill badge displaying a [MealType] with matching icon and tint.
+/// Compact pill badge displaying a [MealType] with matching icon and Warm Kitchen tint.
 class MealTypeBadge extends StatelessWidget {
   const MealTypeBadge({
     super.key,
@@ -16,7 +17,11 @@ class MealTypeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final (Color bg, Color fg) = _colorsFor(scheme);
+    final Color accent = AppTheme.mealSlotColor(
+      mealType,
+      Theme.of(context).brightness,
+    );
+    final (Color bg, Color fg) = _colorsFor(scheme, accent);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -36,7 +41,7 @@ class MealTypeBadge extends StatelessWidget {
             compact ? mealType.shortLabel : mealType.label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: fg,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
         ],
@@ -44,22 +49,22 @@ class MealTypeBadge extends StatelessWidget {
     );
   }
 
-  (Color, Color) _colorsFor(ColorScheme scheme) {
+  (Color, Color) _colorsFor(ColorScheme scheme, Color accent) {
     return switch (mealType) {
       MealType.breakfast => (
-          scheme.tertiaryContainer,
+          scheme.tertiaryContainer.withValues(alpha: 0.75),
           scheme.onTertiaryContainer,
         ),
       MealType.lunch => (
-          scheme.primaryContainer,
+          scheme.primaryContainer.withValues(alpha: 0.75),
           scheme.onPrimaryContainer,
         ),
       MealType.dinner => (
-          scheme.secondaryContainer,
+          scheme.secondaryContainer.withValues(alpha: 0.75),
           scheme.onSecondaryContainer,
         ),
       MealType.snack => (
-          scheme.surfaceContainerHighest,
+          accent.withValues(alpha: 0.16),
           scheme.onSurfaceVariant,
         ),
     };
