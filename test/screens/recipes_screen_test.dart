@@ -65,6 +65,8 @@ void main() {
         ),
       );
 
+      expect(find.text('Recipe Library'), findsOneWidget);
+      expect(find.text('2 saved'), findsOneWidget);
       expect(find.text('Oatmeal'), findsOneWidget);
       expect(find.text('Tacos'), findsOneWidget);
 

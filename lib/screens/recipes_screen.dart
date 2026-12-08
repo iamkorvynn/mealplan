@@ -7,8 +7,8 @@ import '../widgets/recipe_card.dart';
 import 'recipe_detail_screen.dart';
 import 'recipe_form_screen.dart';
 
-/// Recipe library screen with search, meal-type filtering, favorites filter,
-/// and creation FAB.
+/// Recipe library screen with Warm Kitchen search, category filter pills,
+/// favorites filter, and creation FAB.
 class RecipesScreen extends StatefulWidget {
   const RecipesScreen({
     super.key,
@@ -42,6 +42,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
     final List<Recipe> filtered = widget.controller.filterRecipes(
       query: _searchCtrl.text,
       mealType: _selectedType,
@@ -50,26 +52,52 @@ class _RecipesScreenState extends State<RecipesScreen> {
 
     return Scaffold(
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              decoration: InputDecoration(
-                hintText: 'Search recipes or ingredients...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          setState(() {});
-                        },
-                      )
-                    : null,
-              ),
-              onChanged: (_) => setState(() {}),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Text(
+                      'Recipe Library',
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${widget.controller.recipes.length} saved',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _searchCtrl,
+                  decoration: InputDecoration(
+                    hintText: 'Search recipes or ingredients...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchCtrl.text.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              setState(() {});
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ),
           ),
           SingleChildScrollView(
@@ -81,6 +109,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   avatar: Icon(
                     _favoritesOnly ? Icons.star : Icons.star_border,
                     size: 16,
+                    color: _favoritesOnly ? scheme.tertiary : null,
                   ),
                   label: const Text('Favorites'),
                   selected: _favoritesOnly,

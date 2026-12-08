@@ -33,8 +33,8 @@ class _IngredientDraft {
   }
 }
 
-/// Add/Edit form for [Recipe] using `SingleChildScrollView + Column` so
-/// off-screen fields always validate on save.
+/// Add/Edit form for [Recipe] using Warm Kitchen section cards inside
+/// `SingleChildScrollView + Column` so off-screen fields always validate on save.
 class RecipeFormScreen extends StatefulWidget {
   const RecipeFormScreen({
     super.key,
@@ -196,7 +196,10 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Recipe' : 'New Recipe'),
+        title: Text(
+          _isEditing ? 'Edit Recipe' : 'New Recipe',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
         actions: <Widget>[
           IconButton(
             tooltip: _isFavorite ? 'Unfavorite' : 'Favorite',
@@ -211,218 +214,305 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              TextFormField(
-                controller: _nameCtrl,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Recipe name',
-                  hintText: 'e.g. Lemon Herb Chicken',
-                ),
-                validator: (String? v) =>
-                    Validators.requiredText(v, fieldName: 'Recipe name'),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Meal Type',
-                style: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: MealType.values.map((MealType type) {
-                  return ChoiceChip(
-                    avatar: Icon(type.icon, size: 16),
-                    label: Text(type.label),
-                    selected: _mealType == type,
-                    onSelected: (_) => setState(() => _mealType = type),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextFormField(
-                      controller: _servingsCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Servings',
+              // Basic Info card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _SectionHeader(
+                        icon: Icons.restaurant_outlined,
+                        iconBg: scheme.primaryContainer.withValues(alpha: 0.7),
+                        iconFg: scheme.primary,
+                        title: 'Basic Info',
                       ),
-                      validator: (String? v) => Validators.positiveInt(
-                        v,
-                        fieldName: 'Servings',
-                        min: AppConstants.minServings,
-                        max: AppConstants.maxServings,
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _nameCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Recipe name',
+                          hintText: 'e.g. Lemon Herb Chicken',
+                        ),
+                        validator: (String? v) =>
+                            Validators.requiredText(v, fieldName: 'Recipe name'),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _prepTimeCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Prep time (min)',
-                        hintText: 'Optional',
+                      const SizedBox(height: 14),
+                      Text(
+                        'Meal Type',
+                        style: textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      validator: (String? v) =>
-                          Validators.optionalNonNegativeInt(
-                        v,
-                        fieldName: 'Prep time',
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: MealType.values.map((MealType type) {
+                          return ChoiceChip(
+                            avatar: Icon(type.icon, size: 16),
+                            label: Text(type.label),
+                            selected: _mealType == type,
+                            onSelected: (_) =>
+                                setState(() => _mealType = type),
+                          );
+                        }).toList(),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: <Widget>[
-                  Text(
-                    'Ingredients',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: _addIngredientRow,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Ingredient'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ...List<Widget>.generate(_ingredients.length, (int index) {
-                final _IngredientDraft draft = _ingredients[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      const SizedBox(height: 14),
+                      Row(
                         children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Text(
-                                'Ingredient ${index + 1}',
-                                style: textTheme.labelMedium?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _servingsCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Servings',
                               ),
-                              const Spacer(),
-                              if (_ingredients.length > 1)
-                                IconButton(
-                                  tooltip: 'Remove ingredient',
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    size: 20,
-                                  ),
-                                  onPressed: () =>
-                                      _removeIngredientRow(index),
-                                ),
-                            ],
-                          ),
-                          TextFormField(
-                            controller: draft.nameCtrl,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Ingredient name',
-                              hintText: 'e.g. Chicken breast',
-                            ),
-                            onChanged: (String value) {
-                              if (!draft.categoryManuallyPicked) {
-                                setState(() {
-                                  draft.category = CategoryGuesser.guess(value);
-                                });
-                              }
-                            },
-                            validator: (String? v) => Validators.requiredText(
-                              v,
-                              fieldName: 'Ingredient name',
+                              validator: (String? v) => Validators.positiveInt(
+                                v,
+                                fieldName: 'Servings',
+                                min: AppConstants.minServings,
+                                max: AppConstants.maxServings,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                flex: 2,
-                                child: TextFormField(
-                                  controller: draft.qtyCtrl,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    labelText: 'Qty',
-                                  ),
-                                  validator: Validators.positiveQuantity,
-                                ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _prepTimeCtrl,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Prep time (min)',
+                                hintText: 'Optional',
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 2,
-                                child: TextFormField(
-                                  controller: draft.unitCtrl,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Unit',
-                                    hintText: 'g, cup, pcs',
-                                  ),
-                                ),
+                              validator: (String? v) =>
+                                  Validators.optionalNonNegativeInt(
+                                v,
+                                fieldName: 'Prep time',
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 3,
-                                child: DropdownButtonFormField<GroceryCategory>(
-                                  initialValue: draft.category,
-                                  isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Category',
-                                  ),
-                                  items: GroceryCategory.values
-                                      .map((GroceryCategory cat) {
-                                    return DropdownMenuItem<GroceryCategory>(
-                                      value: cat,
-                                      child: Text(
-                                        cat.label,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (GroceryCategory? value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        draft.category = value;
-                                        draft.categoryManuallyPicked = true;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
+                    ],
                   ),
-                );
-              }),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _notesCtrl,
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  hintText: 'Cooking instructions or storage tips',
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Ingredients section card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: _SectionHeader(
+                              icon: Icons.shopping_basket_outlined,
+                              iconBg: scheme.secondaryContainer.withValues(
+                                alpha: 0.7,
+                              ),
+                              iconFg: scheme.secondary,
+                              title: 'Ingredients',
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '${_ingredients.length} items',
+                              style: textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ...List<Widget>.generate(_ingredients.length, (
+                        int index,
+                      ) {
+                        final _IngredientDraft draft = _ingredients[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerLow.withValues(
+                                alpha: 0.55,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: scheme.outlineVariant.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                Row(
+                                  children: <Widget>[
+                                    Text(
+                                      'Ingredient ${index + 1}',
+                                      style: textTheme.labelMedium?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    if (_ingredients.length > 1)
+                                      IconButton(
+                                        tooltip: 'Remove ingredient',
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          size: 20,
+                                        ),
+                                        onPressed: () =>
+                                            _removeIngredientRow(index),
+                                      ),
+                                  ],
+                                ),
+                                TextFormField(
+                                  controller: draft.nameCtrl,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Ingredient name',
+                                    hintText: 'e.g. Chicken breast',
+                                  ),
+                                  onChanged: (String value) {
+                                    if (!draft.categoryManuallyPicked) {
+                                      setState(() {
+                                        draft.category =
+                                            CategoryGuesser.guess(value);
+                                      });
+                                    }
+                                  },
+                                  validator: (String? v) =>
+                                      Validators.requiredText(
+                                    v,
+                                    fieldName: 'Ingredient name',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      flex: 2,
+                                      child: TextFormField(
+                                        controller: draft.qtyCtrl,
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                        decoration: const InputDecoration(
+                                          labelText: 'Qty',
+                                        ),
+                                        validator: Validators.positiveQuantity,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      flex: 2,
+                                      child: TextFormField(
+                                        controller: draft.unitCtrl,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Unit',
+                                          hintText: 'g, cup, pcs',
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      flex: 3,
+                                      child: DropdownButtonFormField<
+                                          GroceryCategory>(
+                                        initialValue: draft.category,
+                                        isExpanded: true,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Category',
+                                        ),
+                                        items: GroceryCategory.values
+                                            .map((GroceryCategory cat) {
+                                          return DropdownMenuItem<
+                                              GroceryCategory>(
+                                            value: cat,
+                                            child: Text(
+                                              cat.label,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: (GroceryCategory? value) {
+                                          if (value != null) {
+                                            setState(() {
+                                              draft.category = value;
+                                              draft.categoryManuallyPicked =
+                                                  true;
+                                            });
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                      OutlinedButton.icon(
+                        onPressed: _addIngredientRow,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Ingredient'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Notes / steps card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _SectionHeader(
+                        icon: Icons.format_list_numbered_outlined,
+                        iconBg: scheme.tertiaryContainer.withValues(alpha: 0.7),
+                        iconFg: scheme.tertiary,
+                        title: 'Preparation Notes',
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _notesCtrl,
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: 'Notes (optional)',
+                          hintText: 'Cooking instructions or storage tips',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -435,6 +525,44 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.icon,
+    required this.iconBg,
+    required this.iconFg,
+    required this.title,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconFg;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: iconBg,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, size: 17, color: iconFg),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+        ),
+      ],
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../utils/quantity_formatter.dart';
 import '../widgets/category_chip.dart';
@@ -10,8 +11,9 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/meal_type_badge.dart';
 import 'recipe_form_screen.dart';
 
-/// Displays full details of a saved [Recipe], with live serving-scaling preview,
-/// edit/delete actions, favorite toggle, and weekly scheduling.
+/// Displays full details of a saved [Recipe] in the Warm Kitchen Stitch layout,
+/// with hero summary block, live serving-scaling preview, edit/delete actions,
+/// favorite toggle, and weekly scheduling.
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
     super.key,
@@ -151,10 +153,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         );
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final TextTheme textTheme = Theme.of(context).textTheme;
+        final Brightness brightness = Theme.of(context).brightness;
+        final Color slotColor = AppTheme.mealSlotColor(
+          recipe.mealType,
+          brightness,
+        );
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(recipe.name),
+            title: Text(
+              recipe.name,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
             actions: <Widget>[
               IconButton(
                 tooltip: recipe.isFavorite
@@ -189,26 +199,66 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ],
           ),
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    MealTypeBadge(mealType: recipe.mealType),
-                    Chip(
-                      avatar: const Icon(Icons.people_outline, size: 16),
-                      label: Text('${recipe.servings} servings'),
+                // Warm Kitchen hero visual block + metadata chips
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[
+                        slotColor.withValues(alpha: 0.2),
+                        scheme.primaryContainer.withValues(alpha: 0.25),
+                      ],
                     ),
-                    if (recipe.prepTimeMinutes != null)
-                      Chip(
-                        avatar: const Icon(Icons.timer_outlined, size: 16),
-                        label: Text('${recipe.prepTimeMinutes} min prep'),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: slotColor.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: scheme.surface.withValues(alpha: 0.88),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          recipe.mealType.icon,
+                          size: 32,
+                          color: slotColor,
+                        ),
                       ),
-                  ],
+                      const SizedBox(height: 14),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          MealTypeBadge(mealType: recipe.mealType),
+                          Chip(
+                            avatar: const Icon(Icons.people_outline, size: 16),
+                            label: Text('${recipe.servings} servings'),
+                          ),
+                          if (recipe.prepTimeMinutes != null)
+                            Chip(
+                              avatar: const Icon(
+                                Icons.timer_outlined,
+                                size: 16,
+                              ),
+                              label: Text('${recipe.prepTimeMinutes} min prep'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Card(
@@ -219,7 +269,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ),
                     child: Row(
                       children: <Widget>[
-                        const Icon(Icons.tune, size: 18),
+                        Icon(Icons.tune, size: 18, color: scheme.primary),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -248,7 +298,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         Text(
                           '$activeServings',
                           style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         IconButton(
@@ -277,11 +327,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   label: const Text('Plan This Recipe'),
                 ),
                 const SizedBox(height: 20),
-                Text(
-                  'Ingredients (${scaledIngredients.length})',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      'Ingredients (${scaledIngredients.length})',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 if (scaledIngredients.isEmpty)
@@ -294,31 +348,42 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 else
                   Card(
                     child: Column(
-                      children: scaledIngredients.map((Ingredient ing) {
-                        return ListTile(
-                          title: Text(
-                            ing.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: CategoryChip(category: ing.category),
-                            ),
-                          ),
-                          trailing: Text(
-                            QuantityFormatter.formatWithUnit(
-                              ing.quantity,
-                              ing.unit,
-                            ),
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: scheme.primary,
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                      children: List<Widget>.generate(
+                        scaledIngredients.length,
+                        (int index) {
+                          final Ingredient ing = scaledIngredients[index];
+                          return Column(
+                            children: <Widget>[
+                              if (index > 0) const Divider(height: 1),
+                              ListTile(
+                                title: Text(
+                                  ing.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                subtitle: Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: CategoryChip(category: ing.category),
+                                  ),
+                                ),
+                                trailing: Text(
+                                  QuantityFormatter.formatWithUnit(
+                                    ing.quantity,
+                                    ing.unit,
+                                  ),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 if (recipe.notes.isNotEmpty) ...<Widget>[
@@ -326,14 +391,42 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   Text(
                     'Notes',
                     style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(14),
-                      child: Text(recipe.notes, style: textTheme.bodyMedium),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer.withValues(
+                                alpha: 0.6,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.menu_book_outlined,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              recipe.notes,
+                              style: textTheme.bodyMedium?.copyWith(
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
