@@ -36,10 +36,12 @@ void main() {
       );
 
       expect(find.text('Your Kitchen Hub'), findsOneWidget);
+      expect(find.text('Day 5 of 7'), findsOneWidget);
       expect(find.text('0%'), findsOneWidget);
       expect(find.text('0/28 slots'), findsOneWidget);
       expect(find.text('No items yet'), findsOneWidget);
       expect(find.text('Plan breakfast'), findsOneWidget);
+      expect(find.text('8:00 AM'), findsOneWidget);
 
       await tester.tap(find.text('View Grocery List'));
       await tester.pump();

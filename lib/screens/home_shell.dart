@@ -39,6 +39,8 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (BuildContext context, _) {
@@ -69,9 +71,32 @@ class _HomeShellState extends State<HomeShell> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(
-              _titles[_selectedIndex],
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            titleSpacing: 16,
+            title: Row(
+              children: <Widget>[
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.restaurant_menu,
+                    size: 19,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  _titles[_selectedIndex],
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    color: _selectedIndex == 0 ? scheme.primary : null,
+                  ),
+                ),
+              ],
             ),
             actions: <Widget>[
               IconButton(
@@ -87,47 +112,57 @@ class _HomeShellState extends State<HomeShell> {
                   );
                 },
               ),
+              const SizedBox(width: 4),
             ],
           ),
           body: body,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _setTab,
-            destinations: <NavigationDestination>[
-              const NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: 'Dashboard',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.calendar_view_week_outlined),
-                selectedIcon: Icon(Icons.calendar_view_week),
-                label: 'Planner',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Recipes',
-              ),
-              NavigationDestination(
-                icon: Badge.count(
-                  count: remainingGrocery,
-                  isLabelVisible: remainingGrocery > 0,
-                  child: const Icon(Icons.shopping_cart_outlined),
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
                 ),
-                selectedIcon: Badge.count(
-                  count: remainingGrocery,
-                  isLabelVisible: remainingGrocery > 0,
-                  child: const Icon(Icons.shopping_cart),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _setTab,
+              destinations: <NavigationDestination>[
+                const NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard),
+                  label: 'Dashboard',
                 ),
-                label: 'Grocery',
-              ),
-              const NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart),
-                label: 'Stats',
-              ),
-            ],
+                const NavigationDestination(
+                  icon: Icon(Icons.calendar_view_week_outlined),
+                  selectedIcon: Icon(Icons.calendar_view_week),
+                  label: 'Planner',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book),
+                  label: 'Recipes',
+                ),
+                NavigationDestination(
+                  icon: Badge.count(
+                    count: remainingGrocery,
+                    isLabelVisible: remainingGrocery > 0,
+                    child: const Icon(Icons.shopping_cart_outlined),
+                  ),
+                  selectedIcon: Badge.count(
+                    count: remainingGrocery,
+                    isLabelVisible: remainingGrocery > 0,
+                    child: const Icon(Icons.shopping_cart),
+                  ),
+                  label: 'Grocery',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart),
+                  label: 'Stats',
+                ),
+              ],
+            ),
           ),
         );
       },
