@@ -34,6 +34,7 @@ void main() {
       );
 
       expect(find.text('Nov 23 – 29'), findsOneWidget);
+      expect(find.text('0/4 planned'), findsAtLeastNWidgets(1));
       await tester.scrollUntilVisible(
         find.text('Today'),
         250,
@@ -49,6 +50,7 @@ void main() {
       await tester.tap(find.text('This week'));
       await tester.pump();
       expect(find.text('Nov 23 – 29'), findsOneWidget);
+      expect(find.text('0/4 planned'), findsAtLeastNWidgets(1));
     });
 
     testWidgets('adds quick meal via slot picker and removes it', (
@@ -83,6 +85,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('Banana Pancakes'), findsOneWidget);
+      expect(find.text('1/4 planned'), findsOneWidget);
       expect(controller.selectedWeekMeals.length, 1);
 
       await tester.tap(find.byTooltip('Meal actions').first);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../utils/validators.dart';
 import '../widgets/confirm_dialog.dart';
@@ -11,7 +12,8 @@ import '../widgets/week_header_bar.dart';
 import 'move_meal_sheet.dart';
 import 'slot_picker_sheet.dart';
 
-/// 7-day weekly meal planner with Breakfast/Lunch/Dinner/Snack slots per day.
+/// 7-day weekly meal planner with basil-green day headers, planned counters,
+/// and scannable Breakfast/Lunch/Dinner/Snack slot cards.
 class WeekPlannerScreen extends StatelessWidget {
   const WeekPlannerScreen({
     super.key,
@@ -85,6 +87,7 @@ class WeekPlannerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final List<DateTime> days = controller.selectedWeekDays;
     final Map<String, Recipe> recipesById = controller.recipesById;
 
@@ -98,7 +101,7 @@ class WeekPlannerScreen extends StatelessWidget {
           onJumpToThisWeek: controller.goToThisWeek,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
           child: Row(
             children: <Widget>[
               OutlinedButton.icon(
@@ -127,7 +130,7 @@ class WeekPlannerScreen extends StatelessWidget {
               }
             },
             child: ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               itemCount: days.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (BuildContext context, int index) {
@@ -137,43 +140,97 @@ class WeekPlannerScreen extends StatelessWidget {
                   day,
                   controller.today,
                 );
+                final int plannedCount = MealType.values
+                    .where(
+                      (MealType t) => controller.mealForSlot(dateKey, t) != null,
+                    )
+                    .length;
+
+                final Color headerBg = isDark
+                    ? scheme.primaryContainer
+                    : AppTheme.basilGreen;
+                final Color headerFg =
+                    isDark ? scheme.onPrimaryContainer : Colors.white;
 
                 return Card(
+                  color: isToday
+                      ? scheme.primaryContainer.withValues(alpha: 0.14)
+                      : null,
+                  shape: isToday
+                      ? RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: scheme.primary.withValues(alpha: 0.55),
+                            width: 1.5,
+                          ),
+                        )
+                      : null,
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Text(
-                              AppDateUtils.formatFullDay(day),
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: isToday ? scheme.primary : null,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: headerBg,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        AppDateUtils.formatFullDay(day),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: headerFg,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isToday) ...<Widget>[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? scheme.secondary
+                                              : AppTheme.citrusOrange,
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        child: Text(
+                                          'Today',
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: isDark
+                                                ? scheme.onSecondary
+                                                : Colors.white,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            if (isToday) ...<Widget>[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'Today',
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: scheme.onPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              Text(
+                                '$plannedCount/${MealType.values.length} planned',
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: headerFg.withValues(alpha: 0.9),
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
-                          ],
+                          ),
                         ),
                         const SizedBox(height: 10),
                         ...MealType.values.map((MealType type) {

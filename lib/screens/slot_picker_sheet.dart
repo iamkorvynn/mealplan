@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 import '../utils/validators.dart';
 import '../widgets/meal_type_badge.dart';
@@ -119,6 +120,10 @@ class _SlotPickerSheetBodyState extends State<_SlotPickerSheetBody> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color slotColor = AppTheme.mealSlotColor(
+      widget.mealType,
+      Theme.of(context).brightness,
+    );
     final DateTime day = AppDateUtils.parseDateKey(widget.dateKey);
     final double bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -138,20 +143,40 @@ class _SlotPickerSheetBodyState extends State<_SlotPickerSheetBody> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Add ${widget.mealType.label}',
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: slotColor.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(widget.mealType.icon, color: slotColor),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Add ${widget.mealType.label}',
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          AppDateUtils.formatFullDay(day),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                AppDateUtils.formatFullDay(day),
-                style: textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               SegmentedButton<bool>(
                 segments: const <ButtonSegment<bool>>[
                   ButtonSegment<bool>(
@@ -235,7 +260,7 @@ class _SlotPickerSheetBodyState extends State<_SlotPickerSheetBody> {
                         setState(() => _searchQuery = value);
                       },
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Row(
                       children: <Widget>[
                         FilterChip(
@@ -286,7 +311,7 @@ class _SlotPickerSheetBodyState extends State<_SlotPickerSheetBody> {
                               title: Text(
                                 recipe.name,
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               subtitle: Padding(
@@ -302,7 +327,10 @@ class _SlotPickerSheetBodyState extends State<_SlotPickerSheetBody> {
                                   ],
                                 ),
                               ),
-                              trailing: const Icon(Icons.add_circle_outline),
+                              trailing: Icon(
+                                Icons.add_circle_outline,
+                                color: scheme.primary,
+                              ),
                               onTap: () => _selectRecipe(recipe),
                             ),
                           ),

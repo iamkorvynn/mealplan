@@ -80,48 +80,60 @@ class _MoveMealSheetBodyState extends State<_MoveMealSheetBody> {
               Text(
                 'Move "${widget.meal.displayTitle(widget.controller.recipesById)}"',
                 style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 14),
-              Text(
-                'Select day',
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Select day',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: days.map((DateTime day) {
+                          final String key = AppDateUtils.dateKey(day);
+                          return ChoiceChip(
+                            label: Text(AppDateUtils.formatDayHeader(day)),
+                            selected: _targetDateKey == key,
+                            onSelected: (_) =>
+                                setState(() => _targetDateKey = key),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Select slot',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: MealType.values.map((MealType type) {
+                          return ChoiceChip(
+                            avatar: Icon(type.icon, size: 16),
+                            label: Text(type.label),
+                            selected: _targetMealType == type,
+                            onSelected: (_) =>
+                                setState(() => _targetMealType = type),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: days.map((DateTime day) {
-                  final String key = AppDateUtils.dateKey(day);
-                  return ChoiceChip(
-                    label: Text(AppDateUtils.formatDayHeader(day)),
-                    selected: _targetDateKey == key,
-                    onSelected: (_) => setState(() => _targetDateKey = key),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Select slot',
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: MealType.values.map((MealType type) {
-                  return ChoiceChip(
-                    avatar: Icon(type.icon, size: 16),
-                    label: Text(type.label),
-                    selected: _targetMealType == type,
-                    onSelected: (_) => setState(() => _targetMealType = type),
-                  );
-                }).toList(),
               ),
               if (willSwap) ...<Widget>[
                 const SizedBox(height: 14),
@@ -129,12 +141,13 @@ class _MoveMealSheetBodyState extends State<_MoveMealSheetBody> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     'Slot already has "${occupant.displayTitle(widget.controller.recipesById)}". Moving here will swap them.',
                     style: textTheme.bodySmall?.copyWith(
                       color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
