@@ -37,6 +37,7 @@ void main() {
       );
 
       expect(find.text('0 of 2 bought'), findsOneWidget);
+      expect(find.text('2 / 2 left'), findsOneWidget);
       expect(find.text('To Buy (2)'), findsOneWidget);
 
       await tester.tap(find.text('Apples'));
@@ -44,6 +45,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('1 of 2 bought'), findsOneWidget);
+      expect(find.text('1 / 2 left'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('To Buy (1)'), findsOneWidget);
       expect(find.text('Bought (1)'), findsOneWidget);

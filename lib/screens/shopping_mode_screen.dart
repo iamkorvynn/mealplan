@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
+import '../theme/app_theme.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/grocery_item_tile.dart';
 
-/// Focused checklist screen for in-store shopping with large tap targets,
-/// live progress (`X of Y bought`), and a "Clear Checked" action.
+/// Focused one-handed checklist screen for in-store shopping with oversized
+/// citrus-orange checkboxes, large tap targets, live progress (`X of Y bought`
+/// and `N / Y left`), and a "Clear Checked" action.
 class ShoppingModeScreen extends StatelessWidget {
   const ShoppingModeScreen({
     super.key,
@@ -34,8 +36,44 @@ class ShoppingModeScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Shopping Mode'),
+            title: const Text(
+              'Shopping Mode',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
             actions: <Widget>[
+              if (total > 0)
+                Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${remaining.length} / $total left',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (bought > 0)
                 TextButton.icon(
                   onPressed: controller.clearCheckedGroceryItems,
@@ -50,10 +88,10 @@ class ShoppingModeScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: scheme.primaryContainer.withValues(alpha: 0.45),
+                  color: scheme.surfaceContainerLow,
                   border: Border(
                     bottom: BorderSide(
-                      color: scheme.outlineVariant.withValues(alpha: 0.5),
+                      color: scheme.outlineVariant.withValues(alpha: 0.6),
                     ),
                   ),
                 ),
@@ -65,14 +103,14 @@ class ShoppingModeScreen extends StatelessWidget {
                         Text(
                           '$bought of $total bought',
                           style: textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const Spacer(),
                         Text(
                           '${(progress * 100).round()}%',
                           style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                             color: scheme.primary,
                           ),
                         ),
@@ -84,6 +122,9 @@ class ShoppingModeScreen extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 10,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? scheme.secondary
+                            : AppTheme.citrusOrange,
                       ),
                     ),
                   ],
@@ -101,14 +142,27 @@ class ShoppingModeScreen extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         children: <Widget>[
                           if (remaining.isNotEmpty) ...<Widget>[
-                            Text(
-                              'To Buy (${remaining.length})',
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.primary,
-                              ),
+                            Row(
+                              children: <Widget>[
+                                Container(
+                                  width: 9,
+                                  height: 9,
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'To Buy (${remaining.length})',
+                                  style: textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             ...remaining.map((GroceryItem item) {
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
@@ -130,7 +184,7 @@ class ShoppingModeScreen extends StatelessWidget {
                                 Text(
                                   'Bought (${checked.length})',
                                   style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                     color: scheme.onSurfaceVariant,
                                   ),
                                 ),

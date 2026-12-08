@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/models.dart';
 import '../services/meal_plan_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/category_guesser.dart';
 import '../utils/date_utils.dart';
 import '../utils/quantity_formatter.dart';
@@ -12,9 +13,9 @@ import '../widgets/grocery_item_tile.dart';
 import '../widgets/meal_breakdown_sheet.dart';
 import 'shopping_mode_screen.dart';
 
-/// Auto-generated weekly grocery list grouped by aisle category, with search,
-/// hide-checked filter, manual additions, quantity edits, per-meal breakdown,
-/// and Shopping Mode launch.
+/// Auto-generated weekly grocery list grouped by aisle category with food-category
+/// color dots, progress header, search, hide-checked filter, manual additions,
+/// quantity edits, per-meal breakdown, and Shopping Mode launch.
 class GroceryListScreen extends StatefulWidget {
   const GroceryListScreen({
     super.key,
@@ -109,6 +110,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final Brightness brightness = Theme.of(context).brightness;
     final List<GroceryItem> allItems = widget.controller.groceryItems;
     final String query = _searchCtrl.text.trim().toLowerCase();
 
@@ -127,12 +129,13 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     final int total = widget.controller.totalGroceryCount;
     final int checked = widget.controller.checkedGroceryCount;
     final bool allChecked = total > 0 && checked == total;
+    final int progressPct = total == 0 ? 0 : ((checked / total) * 100).round();
 
     return Scaffold(
       body: Column(
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(14),
@@ -152,18 +155,45 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                total == 0
-                                    ? 'No grocery items'
-                                    : '$checked of $total bought',
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              const SizedBox(height: 3),
+                              Row(
+                                children: <Widget>[
+                                  Flexible(
+                                    child: Text(
+                                      total == 0
+                                          ? 'No grocery items'
+                                          : '$checked of $total bought',
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  if (total > 0) ...<Widget>[
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: scheme.primaryContainer,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        '$progressPct%',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: scheme.onPrimaryContainer,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         FilledButton.icon(
                           onPressed: allItems.isEmpty
                               ? null
@@ -300,27 +330,41 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                         )
                         .map((GroceryCategory cat) {
                       final List<GroceryItem> catItems = grouped[cat]!;
+                      final Color dotColor = AppTheme.categoryDotColor(
+                        cat,
+                        brightness,
+                      );
+
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+                            padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
                             child: Row(
                               children: <Widget>[
-                                Icon(cat.icon, size: 18, color: scheme.primary),
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: dotColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
                                 const SizedBox(width: 8),
+                                Icon(cat.icon, size: 17, color: scheme.primary),
+                                const SizedBox(width: 6),
                                 Text(
                                   cat.label,
                                   style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                const Spacer(),
                                 Text(
                                   '(${catItems.length})',
                                   style: textTheme.labelMedium?.copyWith(
                                     color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
